@@ -1,0 +1,17 @@
+name: UNO
+version: '${project.version}'
+main: cn.llsgllsg.uno.plugin.UnoPlugin
+api-version: '26.2'
+description: Paper port of the Fabric UNO mod (zbx1425/minopp) - play UNO on tables in Minecraft
+authors:
+  - llsgllsg
+
+commands:
+  uno:
+    description: UNO commands
+    usage: /uno help
+
+permissions:
+  uno.admin:
+    description: Admin commands such as remove, stop, lock
+    default: op

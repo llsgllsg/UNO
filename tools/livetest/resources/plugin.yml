@@ -1,0 +1,6 @@
+name: UnoLiveTest
+version: '1.0.0'
+main: livetest.LiveTestPlugin
+api-version: '26.2'
+depend: [UNO]
+description: Temporary live-test harness for UNO (not shipped)

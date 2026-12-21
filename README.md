@@ -1,0 +1,208 @@
+# UNO · Paper 插件版（UNO 牌桌）
+
+把 Fabric 模组 [zbx1425/minopp](https://github.com/zbx1425/minopp)（Minecraft 里的 UNO 牌桌，原项目名 minopp）移植为**纯服务端 Paper 插件**，游戏内名称统一为 **UNO**。
+插件端实现方式参照 [7yunluo/MahjongPlay](https://github.com/7yunluo/MahjongPlay)：不要求客户端装模组，牌桌用服务端展示实体（`ItemDisplay` / `TextDisplay`）绘制，界面用可点击的聊天消息（MiniMessage）与动作栏位图字体手牌实现，音效用原版声音事件。客户端只需要装配套资源包。
+
+- 仓库：<https://github.com/llsgllsg/UNO>
+- 插件：`dist/UNO-1.0.0.jar`
+- 资源包：`dist/UNO-ResourcePack.zip`
+- 牌面预览：`dist/pack-preview.png`
+- 贴图/模型生成脚本：`tools/gen_resource_pack.py`
+
+## 环境与构建
+
+| 项目 | 版本 |
+|---|---|
+| 服务端 | Paper 26.2+（编译用 `paper-api 26.2.build.128-stable`，实机测试用 Paper 26.3 build 277） |
+| Java | 服务端需 Java 25 |
+| 构建 | Maven 3.9+，JDK 25：`mvn -q -DskipTests package` → `target/UNO-1.0.0.jar` |
+| 资源包格式 | Minecraft 26.3 的 `min_format/max_format: [97, 1]`（默认生成）；需要给 26.2 客户端用时运行 `python tools\gen_resource_pack.py 26.2`（生成 `[88, 0]`） |
+
+## 安装
+
+1. 把 `UNO-1.0.0.jar` 放进服务端 `plugins/`，重启服务器即可（无额外依赖）。
+2. **给客户端启用资源包**：把 `UNO-ResourcePack.zip` 放进客户端的 `resourcepacks/` 并在「资源包」界面启用（如果之前装过旧的 `UNO-ResourcePack.zip`，请删掉/停用）。不装资源包时所有牌会显示为原版纸张，玩法仍可用但看不到牌面。
+3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` 等管理命令；房主也可以拆自己的牌桌。
+4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份）。
+
+## 快速开始
+
+```
+/uno create        在面前 2.5 格处放一张牌桌并自动入座
+/uno start         开局（至少 2 名在座玩家）
+```
+
+也可以右键牌桌方块入座 / 打开牌桌菜单；菜单里的 `[...]` 都可以点击。
+
+### 快捷物品（开局时自动发放）
+
+开局时你的背包会被**暂存清空**并换发 4 件 UNO 物品（占用快捷栏）：
+
+| 物品 | 操作 | 作用 |
+|---|---|---|
+| **UNO 手牌** | 左键 / 右键 | 左键切到下一张（图标、名字随牌面实时变化）；右键打出当前选中的牌（转色牌弹选色菜单，开 7 换牌规则时弹换牌对象菜单） |
+| **摸牌** | 左键或右键 | 摸牌 / 过牌 / 承受 +2、+4 罚抽（按当前阶段自动判断） |
+| **喊 UNO** | 左键或右键 | 手牌只剩 1 张时喊出 UNO |
+| **退出** | 左键或右键 | 退出牌局并恢复背包；牌局进行中点击会结束本局 |
+
+- **动作栏手牌展示**：游戏进行中，你的动作栏会并排显示整手牌（金色边框 = 当前选中的牌，其余为白色边框），后面跟着「卡名 | 手牌 N/M 张 | ✓可出 / ✘不可出 / ⚡可抢出 / 等待 xxx」。手牌按颜色+点数排序，始终只显示给你自己。
+- **手牌多行显示**：一行最多 13 张；超过 13 张会自动分成 2～4 行（尽量平均分配、每行居中），行距 34 像素；超过 4 行（52 张）时只压缩到 4 行内排布。多行是在同一条动作栏文本里用自定义位图字体的高条带字形 + 负间距「空白」字形实现换行的，不需要客户端模组。
+- 这些 UNO 物品不能丢出、不能放进容器/展示框/盔甲架、不能与副手交换、死亡不掉落；失效（不在座/牌桌已拆）时再操作会提示并移除。
+- 旧的 `/uno hand`、`/uno draw`、`/uno shout` 子命令、潜行快捷（潜行+左键喊 UNO、潜行+右键手牌界面）、Q 开菜单、抬头弹界面均已**移除**，统一改用上面 4 件物品。
+
+### 背包备份与掉线托管
+
+- 开局时对每位真人玩家：把当前整个背包（含护甲、副手）快照保存到 `plugins/UNO/backups.yml` → 清空背包 → 发放 4 件 UNO 物品。
+- **牌局结束 / 主动退出 / 管理员终止/重置/拆桌 / 插件卸载**：清掉 UNO 物品，原样恢复进入游戏前的背包。
+- **中途意外掉线**：立刻恢复该玩家的背包；其座位的手牌由 AI 临时接管（动作栏/座位标签标注），牌局继续。玩家重新上线可立即顶回自己的座位亲手继续。若游戏结束时该玩家仍未回来，其座位会被清理。
+- 服务器重启后若有未恢复的备份，玩家再次上线时自动恢复。
+
+### 自动匹配大厅（挂机等人）
+
+- **第一位真人玩家入座**时：如果牌桌还有空位，自动补机器人把座位填满到 4 人，并发出**全服可点击的广播**（点击即可传送到 UNO 桌旁并接手一个机器人座位），同时开始 **60 秒倒计时**，倒计时结束后自动开局（无需手动 `/uno start`）。
+- 倒计时期间其他真人入座 / 点击广播传送：**顶替一个机器人**并直接接手它的手牌/座位。
+- 一局结束后机器人自动离场；如果大厅里已经没有真人，倒计时取消、机器人清空。
+- 非大厅情况（例如管理员用 `/uno bot` 添加的机器人）不受影响。
+
+## 命令一览
+
+大多数子命令可以带牌桌编号（`/uno list` 或菜单标题里的 `#ab12` 这种 4 位短 id，例如 `/uno play ab12 3`）；不带时自动使用你所在/最近的牌桌。座位方向可写 `north/east/south/west` 或 `北/东/南/西`。颜色可写 `red/yellow/green/blue` 或 `红/黄/绿/蓝`。
+
+| 命令 | 说明 | 谁可以用 |
+|---|---|---|
+| `/uno help` | 游戏内帮助 | 所有人 |
+| `/uno create` | 在面前放牌桌并自动入座 | 玩家 |
+| `/uno join [编号] [座位]` | 入座（自动选空位 / 顶替机器人 / 指定方向） | 玩家 |
+| `/uno tp [编号]` | 传送到牌桌旁边并直接入座 | 玩家 |
+| `/uno leave` | 离座（进行中会结束本局并恢复背包） | 玩家 |
+| `/uno menu` | 打开牌桌菜单 | 玩家 |
+| `/uno start [编号]` | 开始游戏（≥2 人） | 入座玩家/OP |
+| `/uno bot [名字]` | 添加电脑玩家 | 房主/OP |
+| `/uno removebot <座位>` | 移除电脑玩家 | 房主/OP |
+| `/uno play <序号> [颜色]` | 打出第 N 张手牌（转色牌选色、7 换牌用 `swap7` 选对象） | 在座玩家 |
+| `/uno doubt [座位]` | 质疑某位只剩 1 张却没喊 UNO 的玩家 | 在座玩家 |
+| `/uno rules` / `/uno rule <1-7>` | 查看 / 切换规则 | 在座玩家（游戏进行中只有 OP） |
+| `/uno info [编号]` / `/uno list` | 牌桌信息 / 全部牌桌 | 所有人 |
+| `/uno award [clear]` | 把主手物品设为本桌胜利奖励（发给赢家） / 清除奖励 | 房主或 OP |
+| `/uno stop [编号]` | 终止当前牌局 | 房主/OP |
+| `/uno lock [编号]` | 锁定/解锁规则（锁定后只有 OP 能改规则） | OP |
+| `/uno reset [编号]` | 重置牌桌（清空座位，保留牌桌） | 房主/OP |
+| `/uno remove [编号]` | 拆除牌桌并清理结构 | 房主/OP |
+
+命令只有 `/uno`（旧别名 `minopp` / `mino` 已随改名移除）。
+
+## 规则（可切换，顺序即 `/uno rule <n>` 的编号）
+
+牌组共 108 张：红/黄/绿/蓝各 0–9（0 一张，1–9 各两张）加 跳过 / 反转 / +2 各两张，再加 4 张转色、4 张转色 +4。开局每人 7 张，出完手牌即获胜；牌堆抽空时把弃牌堆洗回牌堆。
+
+| # | 规则 | 默认 | 说明 |
+|---|---|---|---|
+| 1 | 叠加罚抽 `stackingEnabled` | 开 | 被 +2/+4 针对时可以用抽牌叠加：+2 可压 +2，+4 可压 +4，也可以 +4 压 +2；否则摸牌承受全部罚抽并结束回合 |
+| 2 | 抢出 `jumpInEnabled` | 开 | 不是自己回合时，也可以打出与当前顶牌完全相同的牌（截胡） |
+| 3 | 7 换牌 `sevenRuleEnabled` | 关 | 打出数字 7 时必须选择一名玩家交换全部手牌 |
+| 4 | 0 轮转 `zeroRuleEnabled` | 关 | 打出数字 0 时所有玩家按当前出牌方向把整副手牌传给下一位 |
+| 5 | 抽到能出为止 `drawUntilMatch` | 开 | 没有可出的牌时一次摸到能压过顶牌的牌才停；关闭后回到原版：普通情况只摸 1 张 |
+| 6 | 强制出牌 `forcePlay` | 关 | 摸牌后若摸到的牌可以出，则必须打出它 |
+| 7 | 转色 +4 自由出 `wildDrawFourFreeUse` | 关 | 关时遵守原版限制：手里还有与当前颜色相同的牌时不能出转色 +4 |
+
+默认掩码 `19`（叠加 + 抢出 + 摸到能出为止）。规则切换现在**立即生效并原样保存**（不会在读档时被强制改写）。
+
+### 本轮规则修复（对照原版模组）
+
+- **叠加罚抽**：`+2` 只能压 `+2`，`+4` 只能压 `+4`（或压 `+2`），不能再用任意同色/同数字牌「借色」压；罚抽数累加（如 +2 接 +4 = 6 张）。
+- **罚抽结算**：被 +2/+4 命中后若选择不叠加，则一次抽完所有罚抽数并**直接结束回合**，下一家正常出牌。顶牌颜色保持出牌者指定的颜色。
+- **转色 +4 限制**：关闭「自由出」时，只要手里还有**与当前顶牌颜色相同**的牌就不能出 +4（不再用「有没有任意可出的牌」的旧判定）。
+- **摸到能出为止**：开启时，罚抽之外的普通摸牌会一直摸到能出为止；HUD 的「✓可出」提示与实际规则完全一致（叠加状态、强制出牌、+4 限制都会计入）。
+- **规则开关**：修复了之前「开了和没开没区别」的问题——读档不再把 `drawUntilMatch` 强制打开；所有规则都通过同一份配置实时生效。
+
+## 玩法要点
+
+- **出牌**：右键手牌物品打出当前选中的牌，或 `/uno play <序号> [颜色]`。牌只能压同色的牌或同数字/同效果牌；转色牌可任意压；转色牌需选色。
+- **摸牌 / 过牌**：点「摸牌」物品。开着「抽到能出为止」时，没有可出的牌就一次摸到能出为止；摸到能出后若还想放弃出牌权，可再点一次「摸牌」过牌（强制出牌规则开着时不行）。
+- **UNO**：只剩 1 张时点「喊 UNO」物品。忘喊被质疑成功会罚抽 2 张；手牌多于 1 张乱喊也会被罚抽 2 张。`/uno doubt [座位]` 只能质疑只剩 1 张且没喊 UNO 的非当前回合玩家。
+- **胜利**：打完最后一张牌后放烟花、赢家发光、发放 `/uno award` 设置的奖励并广播结果，随后回到空闲状态（大厅牌桌会清掉机器人等待下一位真人）。
+- **电脑玩家**：移植了原版模组 `AutoPlayer` 的全部策略（出牌打分、转色偏好、7/0 规则收益、喊 UNO 遗忘率等）。
+- **奖励**：主手拿着奖励物品执行 `/uno award`；`/uno award clear` 清除。
+
+## 牌桌展示
+
+- 牌桌占 2×2 方块：底层 4 块深色橡木木板，上层 4 块红色地毯；`/uno remove` 清理。
+- 展示实体（全部 `setPersistent(false)`）：牌堆（3 个 `ItemDisplay` 牌背）、当前顶牌、8 个弃牌位 `ItemDisplay`（显示最近打出的牌，含被压掉的转色牌原本牌面）、状态 `TextDisplay`（牌桌号、牌堆数、已出 N、罚抽数、战报）、4 个座位标签 `TextDisplay`。
+- **每人各自朝向**：12 个逻辑牌位为 24 格内每位非旁观玩家各生成一套私有 `ItemDisplay` 副本，按该玩家方向旋转，牌面正立朝向观看者；走远/下线即删除副本。
+- 卡牌全部是原版 `PAPER` + 自定义模型数据（`range_dispatch`）：1–54 为牌面，55 牌背，56 手牌图标，57 摸牌、58 喊 UNO、59 退出；模型/贴图都在 `llsgllsg` 命名空间。
+- 动作栏手牌使用位图字体 `llsgllsg:cards`（`assets/llsgllsg/font/cards.json` + 4 张 `textures/font/cards*.png` 图集）。4 个条带的行高分别是 30 / 64 / 98 / 132 像素，用来在同一行动作栏文字里把上方几行抬高；`U+E000 + band*0x200 + i` 为普通牌面，`U+E100 + band*0x200 + i` 为金色选中边框（`i = card.modelId() - 1`）。另有一个 `space` provider 提供 `U+F100+c`（向左回退 `23*c` 像素）和 `U+F200+d`（向右 `11.5*d` 像素）两种间距字形，用于换行与居中。
+- 牌桌与座位保存在 `plugins/UNO/tables.yml`；**进行中的牌局不跨重启保存**（重启后保留牌桌/座位/规则/机器人，回到空闲状态）。
+
+## 移植说明与和模组的差异
+
+- `cn.llsgllsg.uno.plugin.game` 包是纯 Java 的规则引擎移植（`Card` / `CardGame` / `CardPlayer` / `Shard` / `Effect` / `ActionReport` / `AutoPlayer` / `TableRuleConfig`），不依赖 Bukkit，可脱离服务端跑自测；插件层只负责把 `ActionReport` 的 `Shard` 转成中文消息、把 `Effect` 转成声音/发光/烟花/粒子/奖励，并把状态同步到实体与手牌。
+- 模组把牌桌渲染在客户端；插件端改为服务端方块结构 + 展示实体，手牌 = 带 PDC 的纸张物品 + 动作栏位图字体，因此**客户端不需要装 Mod**，只要资源包。
+- 原模组 `LICENSE.md` 把 `assets/`（模型、贴图、音效）列为 All Rights Reserved。本移植**没有复制任何原模组资源文件**：牌面/牌背/手牌图标/动作图标/位图字体全部由 `tools/gen_resource_pack.py`（Pillow）原创生成；音效改用原版 Minecraft 声音事件（`UnoTable.SOUND_MAP` 映射）。
+- 规则引擎中移植了原模组的两处「补全」：出转色牌必须提供颜色；7 换牌必须在出牌前指定合法对象。
+- 没有实现（插件端无意义或未包含）：模组客户端渲染/按键、自定义方块与物品注册、原版本地化与自定义音效。
+- 命名空间全部为 `llsgllsg`：资源包 `assets/llsgllsg/...`、模型引用 `llsgllsg:item/...`、PDC 键（`HandItem.NAMESPACE`）、Java 包 `cn.llsgllsg.uno.plugin`、Maven groupId `cn.llsgllsg.uno`。
+
+## 测试
+
+- **无头规则自测**：`src/test/java/cn/llsgllsg/uno/plugin/game/GameSelfTest.java`（纯 Java，`main` 方法）。
+  `java -cp "target\classes;target\test-classes" cn.llsgllsg.uno.plugin.game.GameSelfTest`
+  最近一次结果：`ALL TESTS PASSED (1112 checks, 60 simulated games)`。覆盖牌组构成、可压牌判断、叠加罚抽（含 +4 压 +2、罚抽结束回合）、转色、7 换牌、0 轮转、喊 UNO/质疑、强弱制出牌、胜负判定、牌数守恒、4 人 AutoPlayer 随机长对局，以及规则开关/读档不被改写。
+- **实机测试**（`tools/livetest/LiveTestPlugin.java`，临时测试插件，不随成品发布）：在 Paper 26.3 上用 4 个机器人跑多局（规则掩码 3/127/0/47/111），验证展示实体、每人私有牌面、牌桌存读档、清理等。上一轮大厅/背包改动后的完整冒烟未重跑（用户要求直接交付），本轮回归了规则引擎自测与构建。
+- 需要真实客户端才能看到的效果：动作栏位图手牌、各玩家独立牌面朝向、物品图标、点击菜单等，服务端冒烟只能确认不抛异常。
+
+## 统计（bStats）
+
+- 插件内置 [bStats](https://bstats.org/plugin/bukkit/Uno/36184)，插件 ID **36184**，依赖 `org.bstats:bstats-bukkit:3.2.1`，通过 `maven-shade-plugin` 打进 jar 并重定位到 `cn.llsgllsg.uno.bstats`。
+- bStats 只上报匿名的基础服务端信息（服务端与插件版本、在线人数等），可在 `plugins/bStats/config.yml` 里关闭（`enabled: false`）。
+
+## 目录结构
+
+```
+uno/
+├─ pom.xml                       Maven 构建（paper-api 26.2 provided，release 25）
+├─ README.md
+├─ LICENSE                       本项目（代码 + 原创素材）的 MIT 许可
+├─ NOTICE.md                     上游 minopp 的 MIT 代码许可、私有素材声明与 bStats 声明
+├─ dist\
+│  ├─ UNO-1.0.0.jar              成品插件
+│  ├─ UNO-ResourcePack.zip       成品资源包
+│  └─ pack-preview.png           牌面 + 动作图标预览
+├─ resource-pack\                资源包展开目录（pack.mcmeta + assets）
+├─ src\main\java\cn\llsgllsg\uno\plugin\
+│  ├─ UnoPlugin.java            插件入口（注册命令、监听、牌桌管理器，每 5 tick 驱动）
+│  ├─ TableManager.java          牌桌注册/持久化/结构放置/tick 调度
+│  ├─ UnoTable.java             牌桌核心（大厅、座位、开局、AI、背包、展示实体、手牌物品）
+│  ├─ InventoryBackups.java      开局背包快照 / 恢复（backups.yml）
+│  ├─ UnoCommand.java            /uno 命令与 Tab 补全
+│  ├─ Menus.java                 可点击聊天菜单（牌桌/选色/换牌/规则/质疑/帮助）
+│  ├─ UnoListener.java          交互监听（手牌物品与动作物品、右键桌、防破坏、掉线/上线）
+│  ├─ HandItem.java              UNO 手牌 / 摸牌 / 喊 UNO / 退出 物品
+│  ├─ Hud.java                   动作栏位图字体手牌拼接
+│  ├─ CardModels.java            PAPER + custom_model_data 物品构造
+│  ├─ Seat.java                  座位方向枚举（北/东/南/西）
+│  ├─ Ui.java                    MiniMessage 与 Shard 文案
+│  └─ game\                      Card / CardGame / CardPlayer / Shard / Effect / ActionReport / AutoPlayer / TableRuleConfig
+├─ src\main\resources\plugin.yml
+├─ src\test\java\...\game\GameSelfTest.java
+├─ tools\
+│  ├─ gen_resource_pack.py       生成贴图、字体、模型与资源包 zip（Pillow）
+│  ├─ preview_font.py            用生成的图集模拟多行动作栏手牌（调试预览）
+│  └─ livetest\                  实机测试插件源码（不随成品发布）
+```
+
+## 生成资源包
+
+```
+python tools\gen_resource_pack.py 26.3     # 生成给 Minecraft 26.3 的包（[97,1]）
+python tools\gen_resource_pack.py 26.2     # 生成给 Minecraft 26.2 的包（[88,0]）
+python tools\gen_resource_pack.py          # 范围 [88,0]..[97,1]
+```
+
+脚本需要 Pillow 和 Windows 自带字体（微软雅黑粗体、Arial Black 等），会重建 `resource-pack/`、`dist/UNO-ResourcePack.zip` 与 `dist/pack-preview.png`。资源包内的自定义命名空间为 `llsgllsg`。除 54 张牌面、牌背、手牌图标外，还生成 3 个动作物品图标（摸牌 / 喊 UNO / 退出）与动作栏用的位图字体（4 个条带图集 `cards.png` / `cards_r1.png` / `cards_r2.png` / `cards_r3.png`，加一组 `space` 间距字形）。
+
+## 许可与致谢
+
+- 规则引擎与电脑策略移植自 [zbx1425/minopp](https://github.com/zbx1425/minopp)。原模组**代码**为 MIT License（Copyright (c) 2024 Zbx1425），完整原文与版权声明保留在 [NOTICE.md](NOTICE.md)；原模组的**素材**（`assets/` 下的模型、贴图、音效）为 **All Rights Reserved**（Copyright (c) 2024 Zbx1425 and MalayP），是作者私有版权素材，**不是**开源素材，本仓库没有复制或再分发它们。
+- 插件端架构（服务端展示实体、聊天交互菜单等）参考 [7yunluo/MahjongPlay](https://github.com/7yunluo/MahjongPlay)。
+- 本项目的全部卡面、牌背、手牌/动作物品图标、位图字体、模型 JSON 和生成脚本都是 `llsgllsg` 用 Pillow 从零制作的原创素材（见 `tools/gen_resource_pack.py`），不来自原模组；音效使用 Minecraft 原版声音事件，没有使用原模组的音频文件。
+- 本项目自身的代码与原创素材以 MIT License 发布，见 [LICENSE](LICENSE)。

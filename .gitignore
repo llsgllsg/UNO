@@ -1,0 +1,27 @@
+# build outputs
+target/
+resource-pack/
+*.log
+dependency-reduced-pom.xml
+
+# local test servers / references (not part of the project)
+reference/
+server-26.3/
+smoke-26.3/
+test-server/
+.idea/
+*.iml
+.vscode/
+
+# local-only operations helpers (deployment scripts, decompiler, scratch output)
+tools/cfr.jar
+tools/remote-*
+tools/merge_into_hosted_pack*.py
+tools/verify_merged_v2.py
+tools/_rename_minopp.py
+tools/__pycache__/
+
+tools/livetest/classes/
+tools/livetest/*.jar
+tools/livetest/cp.txt
+tools/inspect_pack.py
