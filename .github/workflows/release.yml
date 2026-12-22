@@ -84,7 +84,10 @@ jobs:
           unzip -p "$jar" plugin.yml | tee /tmp/plugin.yml
           grep -q "version: '${ver}'" /tmp/plugin.yml
           grep -q "main: cn.llsgllsg.uno.plugin.UnoPlugin" /tmp/plugin.yml
-          unzip -l "$jar" | grep -q 'cn/llsgllsg/uno/bstats/Metrics.class'
+          # NOTE: don't pipe `unzip -l | grep -q` here: grep -q exits early, unzip gets SIGPIPE
+          # and `set -o pipefail` would turn that into a failure.
+          unzip -Z1 "$jar" > /tmp/jar-entry-list.txt
+          grep -q 'cn/llsgllsg/uno/bstats/Metrics.class' /tmp/jar-entry-list.txt
           echo "artifact verification OK: $jar"
 
       - name: Collect release assets
