@@ -1,0 +1,145 @@
+name: Auto Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: '版本号升级方式（patch / minor / major）'
+        required: true
+        default: minor
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Compute version and (for manual runs) bump, commit and tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            cur=$(grep -m1 -oP '(?<=<version>)[^<]+' pom.xml)
+            IFS=. read -r major minor patch <<< "$cur"
+            case "${{ github.event.inputs.bump }}" in
+              major) major=$((major+1)); minor=0; patch=0 ;;
+              minor) minor=$((minor+1)); patch=0 ;;
+              *) patch=$((patch+1)) ;;
+            esac
+            new="${major}.${minor}.${patch}"
+            sed -i "0,/<version>${cur}<\/version>/s//<version>${new}<\/version>/" pom.xml
+            git add pom.xml
+            git commit -m "chore(release): v${new}"
+            git tag -a "v${new}" -m "UNO v${new}"
+            git push origin "HEAD:${{ github.ref_name }}" --follow-tags
+            echo "version=${new}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${new}" >> "$GITHUB_OUTPUT"
+          else
+            tag="${GITHUB_REF_NAME}"
+            new="${tag#v}"
+            echo "version=${new}" >> "$GITHUB_OUTPUT"
+            echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Building UNO ${new}"
+
+      - name: Build with Maven
+        run: mvn -B -DskipTests clean package
+
+      - name: Verify jar contents (version / main class / bStats)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${{ steps.ver.outputs.version }}"
+          jar="target/UNO-${ver}.jar"
+          test -f "$jar"
+          unzip -p "$jar" plugin.yml | tee /tmp/plugin.yml
+          grep -q "version: '${ver}'" /tmp/plugin.yml
+          grep -q "main: cn.llsgllsg.uno.plugin.UnoPlugin" /tmp/plugin.yml
+          unzip -l "$jar" | grep -q 'cn/llsgllsg/uno/bstats/Metrics.class'
+          echo "artifact verification OK: $jar"
+
+      - name: Collect release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${{ steps.ver.outputs.version }}"
+          mkdir -p release-assets
+          cp "target/UNO-${ver}.jar" "release-assets/UNO-${ver}.jar"
+          cp dist/UNO-ResourcePack.zip "release-assets/UNO-ResourcePack-${ver}.zip"
+          cp dist/pack-preview.png "release-assets/pack-preview.png"
+          ls -l release-assets
+          sha256sum release-assets/*
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${{ steps.ver.outputs.version }}"
+          cat > release-notes.md <<EOF
+          ## UNO v${ver} — Paper 服务端 UNO 牌桌插件
+
+          ### 安装
+          1. 下载 \`UNO-${ver}.jar\`，放进服务器 \`plugins/\` 目录并重启服务器。
+          2. 把 \`UNO-ResourcePack-${ver}.zip\` 发给玩家，放进客户端的 \`resourcepacks/\` 目录并在「资源包」里启用（客户端不需要装 Mod）。
+          3. 进游戏执行 \`/uno create\` 放一张牌桌，或执行 \`/uno wild\` 随处开一桌野外 UNO。
+
+          ### 环境要求
+          - Paper 26.2+（编译用 paper-api 26.2，实机测试 26.3）
+          - Java 25
+          - 可选：bStats 插件 ID 36184（可在 \`plugins/bStats/config.yml\` 关闭）
+
+          ### 附件
+          - \`UNO-${ver}.jar\` — 插件本体
+          - \`UNO-ResourcePack-${ver}.zip\` — 原创建模资源包（卡面、牌背、物品图标、多行手牌位图字体）
+          - \`pack-preview.png\` — 牌面预览
+
+          完整说明见仓库 README。许可证：代码与原创素材 MIT；上游 minopp 的私有素材未包含在本项目中。
+          EOF
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ steps.ver.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release-assets/* --clobber
+          else
+            gh release create "$tag" release-assets/* --title "UNO ${tag}" --notes-file release-notes.md --generate-notes
+          fi
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNO-${{ steps.ver.outputs.version }}
+          path: release-assets/*

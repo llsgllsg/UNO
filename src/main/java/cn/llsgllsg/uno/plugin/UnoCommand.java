@@ -26,8 +26,8 @@ import java.util.Locale;
  */
 public class UnoCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> SUBS = List.of("help", "create", "remove", "list", "info", "join", "tp", "leave",
-            "menu", "start", "stop", "reset", "bot", "removebot", "play", "doubt", "rules",
+    private static final List<String> SUBS = List.of("help", "wild", "vote", "create", "remove", "list", "info", "join", "tp",
+            "leave", "menu", "start", "stop", "reset", "bot", "removebot", "play", "doubt", "rules",
             "rule", "lock", "award", "debug");
 
     private final UnoPlugin plugin;
@@ -96,6 +96,8 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
         try {
             switch (sub) {
                 case "help", "?" -> plugin.menus.openHelp(sender);
+                case "wild" -> cmdWild(sender);
+                case "vote" -> cmdVote(sender, args);
                 case "create" -> cmdCreate(sender);
                 case "remove" -> cmdRemove(sender, args);
                 case "list" -> cmdList(sender);
@@ -216,13 +218,15 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
         sb.append("<gray>位置：</gray>").append(table.worldName).append(" ").append(table.x).append(", ").append(table.y)
                 .append(", ").append(table.z).append(" <gray>·</gray> <gray>房主：</gray>")
                 .append(table.owner == null ? "无" : table.nameOf(table.owner)).append("\n");
-        sb.append("<gray>规则：</gray>");
-        for (int i = 0; i < 7; i++) {
-            sb.append(i == 0 ? " " : " <dark_gray>·</dark_gray> ");
-            sb.append(table.rules.get(i) ? "<green>" : "<dark_gray>").append(TableRuleConfig.SHORT_LABELS[i])
-                    .append(table.rules.get(i) ? "</green>" : "</dark_gray>");
+        if (sender.hasPermission("uno.admin")) {
+            sb.append("<gray>规则：</gray>");
+            for (int i = 0; i < 7; i++) {
+                sb.append(i == 0 ? " " : " <dark_gray>·</dark_gray> ");
+                sb.append(table.rules.get(i) ? "<green>" : "<dark_gray>").append(TableRuleConfig.SHORT_LABELS[i])
+                        .append(table.rules.get(i) ? "</green>" : "</dark_gray>");
+            }
+            sb.append(table.rulesLocked ? " <gray>🔒已锁定</gray>" : "").append("\n");
         }
-        sb.append(table.rulesLocked ? " <gray>🔒已锁定</gray>" : "").append("\n");
         for (Seat seat : Seat.values()) {
             CardPlayer cp = table.seats.get(seat);
             sb.append("<yellow>").append(seat.cn).append("</yellow>：");
@@ -373,7 +377,50 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Ui.mm("<red>没有找到牌桌。用法：/uno start [牌桌编号]</red>"));
             return;
         }
-        table.startGame(sender);
+        if (sender instanceof Player p) {
+            table.requestStart(p);
+        } else {
+            table.startGame(sender);
+        }
+    }
+
+    /** {@code /uno wild}: a temporary UNO table right in front of the player, no blocks needed. */
+    private void cmdWild(CommandSender sender) {
+        if (!(sender instanceof Player p)) {
+            sender.sendMessage(Ui.mm("<red>该命令只能由玩家执行。</red>"));
+            return;
+        }
+        UnoTable t = plugin.tables.createWild(p);
+        if (t == null) {
+            p.sendMessage(Ui.mm("<red>这里无法创建野外牌桌。</red>"));
+            return;
+        }
+        p.sendMessage(Ui.mm("<green>🌍 已在你面前摆起野外 UNO 牌桌 <gold>#" + t.shortId()
+                + "</gold>，正在全服广播邀请…</green>"));
+        t.join(p, null);
+    }
+
+    /** {@code /uno vote <yes|no>}: clickable vote for starting the round at a multi-human table. */
+    private void cmdVote(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player p)) {
+            sender.sendMessage(Ui.mm("<red>该命令只能由玩家执行。</red>"));
+            return;
+        }
+        if (args.length < 2) {
+            p.sendMessage(Ui.mm("<red>用法：/uno vote <yes|no></red>"));
+            return;
+        }
+        String v = args[1].toLowerCase(Locale.ROOT);
+        if (!v.equals("yes") && !v.equals("no") && !v.equals("y") && !v.equals("n")) {
+            p.sendMessage(Ui.mm("<red>用法：/uno vote <yes|no></red>"));
+            return;
+        }
+        UnoTable t = resolveForPlayer(p);
+        if (t == null) {
+            p.sendMessage(Ui.mm("<red>附近没有牌桌。</red>"));
+            return;
+        }
+        t.voteStart(p, v.startsWith("y"));
     }
 
     private void cmdStop(CommandSender sender, String[] args) {
@@ -666,6 +713,10 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
     }
 
     private void cmdRules(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("uno.admin")) {
+            sender.sendMessage(Ui.mm("<red>规则只有管理员可以查看和修改。</red>"));
+            return;
+        }
         if (!(sender instanceof Player p)) {
             sender.sendMessage(Ui.mm("<red>该命令只能由玩家执行。</red>"));
             return;
@@ -683,6 +734,10 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Ui.mm("<red>该命令只能由玩家执行。</red>"));
             return;
         }
+        if (!p.hasPermission("uno.admin")) {
+            p.sendMessage(Ui.mm("<red>规则只有管理员可以修改。</red>"));
+            return;
+        }
         if (args.length < 2) {
             p.sendMessage(Ui.mm("<red>用法：/uno rule <1-7></red>"));
             return;
@@ -697,21 +752,6 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             p.sendMessage(Ui.mm("<red>附近没有牌桌。</red>"));
             return;
         }
-        boolean admin = p.hasPermission("uno.admin");
-        if (table.game != null && !admin) {
-            p.sendMessage(Ui.mm("<red>游戏进行中，只有管理员可以修改规则。</red>"));
-            return;
-        }
-        if (!admin) {
-            if (table.rulesLocked) {
-                p.sendMessage(Ui.mm("<red>规则已被锁定，只有管理员可以修改。</red>"));
-                return;
-            }
-            if (table.seatOf(p.getUniqueId()) == null) {
-                p.sendMessage(Ui.mm("<red>只有入座的玩家可以修改规则。</red>"));
-                return;
-            }
-        }
         int idx = n - 1;
         table.rules = table.rules.withToggle(idx);
         boolean on = table.rules.get(idx);
@@ -721,6 +761,10 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
     }
 
     private void cmdLock(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("uno.admin")) {
+            sender.sendMessage(Ui.mm("<red>规则只有管理员可以修改。</red>"));
+            return;
+        }
         UnoTable table = resolve(sender, args.length > 1 ? args[1] : null);
         if (table == null) {
             sender.sendMessage(Ui.mm("<red>没有找到牌桌。</red>"));
@@ -820,6 +864,11 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
                 case "join", "doubt", "removebot" -> {
                     for (Seat s : Seat.values()) {
                         if (s.name().toLowerCase(Locale.ROOT).startsWith(pref)) out.add(s.name().toLowerCase(Locale.ROOT));
+                    }
+                }
+                case "vote" -> {
+                    for (String v : new String[]{"yes", "no"}) {
+                        if (v.startsWith(pref)) out.add(v);
                     }
                 }
                 case "rule" -> {

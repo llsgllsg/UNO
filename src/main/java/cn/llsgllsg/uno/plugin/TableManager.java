@@ -117,6 +117,29 @@ public class TableManager {
         return t;
     }
 
+    /**
+     * Creates a temporary wild table in front of the player. No blocks are placed and nothing is
+     * saved; the table removes itself when the round is over (or when nobody is left seated).
+     */
+    public UnoTable createWild(Player player) {
+        World w = player.getWorld();
+        Location loc = player.getLocation();
+        double yaw = Math.toRadians(loc.getYaw());
+        double dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        double cx = loc.getX() + dx * 2.6;
+        double cz = loc.getZ() + dz * 2.6;
+        int bx = (int) Math.floor(cx) - 1;
+        int bz = (int) Math.floor(cz) - 1;
+        int by = loc.getBlockY() - 1;
+        UUID id = UUID.randomUUID();
+        UnoTable t = new UnoTable(plugin, id, w.getName(), bx, by, bz);
+        t.owner = player.getUniqueId();
+        t.temporary = true;
+        t.rules = TableRuleConfig.DEFAULT;
+        tables.put(id, t);
+        return t;
+    }
+
     public static void placeStructure(World w, int x, int y, int z) {
         for (int dx = 0; dx <= 1; dx++) {
             for (int dz = 0; dz <= 1; dz++) {
@@ -140,7 +163,7 @@ public class TableManager {
         t.seats.clear();
         t.stateShards.clear();
         World w = t.world();
-        if (w != null) {
+        if (w != null && !t.temporary) {
             for (int dx = 0; dx <= 1; dx++) {
                 for (int dz = 0; dz <= 1; dz++) {
                     Block b1 = w.getBlockAt(t.x + dx, t.y, t.z + dz);
@@ -185,6 +208,7 @@ public class TableManager {
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
         for (UnoTable t : tables.values()) {
+            if (t.temporary) continue;
             String path = "tables." + t.id;
             yaml.set(path + ".world", t.worldName);
             yaml.set(path + ".x", t.x);

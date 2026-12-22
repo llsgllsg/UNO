@@ -4,7 +4,7 @@
 插件端实现方式参照 [7yunluo/MahjongPlay](https://github.com/7yunluo/MahjongPlay)：不要求客户端装模组，牌桌用服务端展示实体（`ItemDisplay` / `TextDisplay`）绘制，界面用可点击的聊天消息（MiniMessage）与动作栏位图字体手牌实现，音效用原版声音事件。客户端只需要装配套资源包。
 
 - 仓库：<https://github.com/llsgllsg/UNO>
-- 插件：`dist/UNO-1.0.0.jar`
+- 插件：`dist/UNO-1.1.0.jar`
 - 资源包：`dist/UNO-ResourcePack.zip`
 - 牌面预览：`dist/pack-preview.png`
 - 贴图/模型生成脚本：`tools/gen_resource_pack.py`
@@ -15,24 +15,25 @@
 |---|---|
 | 服务端 | Paper 26.2+（编译用 `paper-api 26.2.build.128-stable`，实机测试用 Paper 26.3 build 277） |
 | Java | 服务端需 Java 25 |
-| 构建 | Maven 3.9+，JDK 25：`mvn -q -DskipTests package` → `target/UNO-1.0.0.jar` |
+| 构建 | Maven 3.9+，JDK 25：`mvn -q -DskipTests clean package` → `target/UNO-1.1.0.jar` |
 | 资源包格式 | Minecraft 26.3 的 `min_format/max_format: [97, 1]`（默认生成）；需要给 26.2 客户端用时运行 `python tools\gen_resource_pack.py 26.2`（生成 `[88, 0]`） |
 
 ## 安装
 
-1. 把 `UNO-1.0.0.jar` 放进服务端 `plugins/`，重启服务器即可（无额外依赖）。
+1. 把 `UNO-1.1.0.jar` 放进服务端 `plugins/`，重启服务器即可（无额外依赖）。
 2. **给客户端启用资源包**：把 `UNO-ResourcePack.zip` 放进客户端的 `resourcepacks/` 并在「资源包」界面启用（如果之前装过旧的 `UNO-ResourcePack.zip`，请删掉/停用）。不装资源包时所有牌会显示为原版纸张，玩法仍可用但看不到牌面。
-3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` 等管理命令；房主也可以拆自己的牌桌。
+3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` / 规则设置等管理命令；房主也可以拆自己的牌桌。**规则只有管理员可以查看和修改**，普通玩家的牌桌菜单里不会显示规则详情。
 4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份）。
 
 ## 快速开始
 
 ```
-/uno create        在面前 2.5 格处放一张牌桌并自动入座
-/uno start         开局（至少 2 名在座玩家）
+/uno create        在面前 2.5 格处放一张固定牌桌并自动入座
+/uno wild          不用牌桌，直接在面前随手摆一桌「野外 UNO」并全服广播邀请（打完自动收摊）
+/uno start         开始游戏：只有你一个真人时自动补齐 3 个机器人直接开局；有其他真人时发起投票
 ```
 
-也可以右键牌桌方块入座 / 打开牌桌菜单；菜单里的 `[...]` 都可以点击。
+也可以右键牌桌方块入座 / 打开牌桌菜单；菜单里的 `[...]` 都可以点击。普通玩家再右键牌桌只会看到一个「开始游戏」按钮（不会显示规则列表）。
 
 ### 快捷物品（开局时自动发放）
 
@@ -46,7 +47,7 @@
 | **退出** | 左键或右键 | 退出牌局并恢复背包；牌局进行中点击会结束本局 |
 
 - **动作栏手牌展示**：游戏进行中，你的动作栏会并排显示整手牌（金色边框 = 当前选中的牌，其余为白色边框），后面跟着「卡名 | 手牌 N/M 张 | ✓可出 / ✘不可出 / ⚡可抢出 / 等待 xxx」。手牌按颜色+点数排序，始终只显示给你自己。
-- **手牌多行显示**：一行最多 13 张；超过 13 张会自动分成 2～4 行（尽量平均分配、每行居中），行距 34 像素；超过 4 行（52 张）时只压缩到 4 行内排布。多行是在同一条动作栏文本里用自定义位图字体的高条带字形 + 负间距「空白」字形实现换行的，不需要客户端模组。
+- **手牌多行显示**：一张牌 36×48 像素（比 1.0.0 的 22×30 放大了约 1.6 倍，更清晰），一行最多 11 张；超过 11 张会自动分成 2～4 行（尽量平均分配、每行居中），行距 52 像素；超过 4 行（44 张）时只压缩到 4 行内排布。多行是在同一条动作栏文本里用自定义位图字体的高条带字形 + 负间距「空白」字形实现换行的，不需要客户端模组。
 - 这些 UNO 物品不能丢出、不能放进容器/展示框/盔甲架、不能与副手交换、死亡不掉落；失效（不在座/牌桌已拆）时再操作会提示并移除。
 - 旧的 `/uno hand`、`/uno draw`、`/uno shout` 子命令、潜行快捷（潜行+左键喊 UNO、潜行+右键手牌界面）、Q 开菜单、抬头弹界面均已**移除**，统一改用上面 4 件物品。
 
@@ -64,6 +65,18 @@
 - 一局结束后机器人自动离场；如果大厅里已经没有真人，倒计时取消、机器人清空。
 - 非大厅情况（例如管理员用 `/uno bot` 添加的机器人）不受影响。
 
+### 开始游戏与投票
+
+- **只有 1 个真人**：点「开始游戏」（或 `/uno start`）→ 立刻补齐 3 个机器人直接开局。
+- **有 2 个及以上真人**：不能直接开局，会弹出 30 秒的**开局投票**广播，所有在座真人可点击聊天栏的 `[ ✔ 同意 ]` / `[ ✖ 拒绝 ]`（或 `/uno vote yes|no`）；**过半真人同意**就补齐机器人并开局，超过半数拒绝 / 全部投完 / 30 秒超时则本次投票失败，可以稍后再发起。
+- 管理员（`uno.admin`）仍可直接开局；规则不在投票范围内，只有管理员能改。
+
+### 野外 UNO（`/uno wild`）
+
+- 不用放牌桌：在任意地点执行 `/uno wild`，会**在你面前 2.5 格处凭空摆起一桌野外 UNO**（不放置任何方块、不写入存档）。
+- 和普通牌桌一样：立刻自动补 3 个机器人、全服广播可点击的传送邀请（`/uno tp <编号>`），**60 秒后自动开局**；其他真人入座会顶替机器人。
+- 本局结束（打完 / 退出 / 管理员终止）后野外牌桌**自动收摊**，实体和座位一起清理，不会留下任何东西。
+
 ## 命令一览
 
 大多数子命令可以带牌桌编号（`/uno list` 或菜单标题里的 `#ab12` 这种 4 位短 id，例如 `/uno play ab12 3`）；不带时自动使用你所在/最近的牌桌。座位方向可写 `north/east/south/west` 或 `北/东/南/西`。颜色可写 `red/yellow/green/blue` 或 `红/黄/绿/蓝`。
@@ -72,20 +85,22 @@
 |---|---|---|
 | `/uno help` | 游戏内帮助 | 所有人 |
 | `/uno create` | 在面前放牌桌并自动入座 | 玩家 |
+| `/uno wild` | 随地开一桌野外 UNO（无方块、全服邀请、打完自动收摊） | 玩家 |
+| `/uno vote <yes\|no>` | 开局投票：同意 / 拒绝 | 在座真人 |
 | `/uno join [编号] [座位]` | 入座（自动选空位 / 顶替机器人 / 指定方向） | 玩家 |
 | `/uno tp [编号]` | 传送到牌桌旁边并直接入座 | 玩家 |
 | `/uno leave` | 离座（进行中会结束本局并恢复背包） | 玩家 |
 | `/uno menu` | 打开牌桌菜单 | 玩家 |
-| `/uno start [编号]` | 开始游戏（≥2 人） | 入座玩家/OP |
+| `/uno start [编号]` | 开始游戏：1 个真人直接补 3 个机器人开局；多个真人发起 30 秒投票 | 入座玩家（OP 直接开局） |
 | `/uno bot [名字]` | 添加电脑玩家 | 房主/OP |
 | `/uno removebot <座位>` | 移除电脑玩家 | 房主/OP |
 | `/uno play <序号> [颜色]` | 打出第 N 张手牌（转色牌选色、7 换牌用 `swap7` 选对象） | 在座玩家 |
 | `/uno doubt [座位]` | 质疑某位只剩 1 张却没喊 UNO 的玩家 | 在座玩家 |
-| `/uno rules` / `/uno rule <1-7>` | 查看 / 切换规则 | 在座玩家（游戏进行中只有 OP） |
+| `/uno rules` / `/uno rule <1-7>` | 查看 / 切换规则 | 仅 OP（`uno.admin`） |
 | `/uno info [编号]` / `/uno list` | 牌桌信息 / 全部牌桌 | 所有人 |
 | `/uno award [clear]` | 把主手物品设为本桌胜利奖励（发给赢家） / 清除奖励 | 房主或 OP |
 | `/uno stop [编号]` | 终止当前牌局 | 房主/OP |
-| `/uno lock [编号]` | 锁定/解锁规则（锁定后只有 OP 能改规则） | OP |
+| `/uno lock [编号]` | 锁定/解锁规则 | OP |
 | `/uno reset [编号]` | 重置牌桌（清空座位，保留牌桌） | 房主/OP |
 | `/uno remove [编号]` | 拆除牌桌并清理结构 | 房主/OP |
 
@@ -130,7 +145,7 @@
 - 展示实体（全部 `setPersistent(false)`）：牌堆（3 个 `ItemDisplay` 牌背）、当前顶牌、8 个弃牌位 `ItemDisplay`（显示最近打出的牌，含被压掉的转色牌原本牌面）、状态 `TextDisplay`（牌桌号、牌堆数、已出 N、罚抽数、战报）、4 个座位标签 `TextDisplay`。
 - **每人各自朝向**：12 个逻辑牌位为 24 格内每位非旁观玩家各生成一套私有 `ItemDisplay` 副本，按该玩家方向旋转，牌面正立朝向观看者；走远/下线即删除副本。
 - 卡牌全部是原版 `PAPER` + 自定义模型数据（`range_dispatch`）：1–54 为牌面，55 牌背，56 手牌图标，57 摸牌、58 喊 UNO、59 退出；模型/贴图都在 `llsgllsg` 命名空间。
-- 动作栏手牌使用位图字体 `llsgllsg:cards`（`assets/llsgllsg/font/cards.json` + 4 张 `textures/font/cards*.png` 图集）。4 个条带的行高分别是 30 / 64 / 98 / 132 像素，用来在同一行动作栏文字里把上方几行抬高；`U+E000 + band*0x200 + i` 为普通牌面，`U+E100 + band*0x200 + i` 为金色选中边框（`i = card.modelId() - 1`）。另有一个 `space` provider 提供 `U+F100+c`（向左回退 `23*c` 像素）和 `U+F200+d`（向右 `11.5*d` 像素）两种间距字形，用于换行与居中。
+- 动作栏手牌使用位图字体 `llsgllsg:cards`（`assets/llsgllsg/font/cards.json` + 4 张 `textures/font/cards*.png` 图集）。每张牌 36×48 像素，4 个条带的行高分别是 48 / 100 / 152 / 204 像素（行距 52），用来在同一行动作栏文字里把上方几行抬高；`U+E000 + band*0x200 + i` 为普通牌面，`U+E100 + band*0x200 + i` 为金色选中边框（`i = card.modelId() - 1`）。另有一个 `space` provider 提供 `U+F100+c`（向左回退 `37*c` 像素）和 `U+F200+d`（向右 `18.5*d` 像素）两种间距字形，用于换行与居中。
 - 牌桌与座位保存在 `plugins/UNO/tables.yml`；**进行中的牌局不跨重启保存**（重启后保留牌桌/座位/规则/机器人，回到空闲状态）。
 
 ## 移植说明与和模组的差异
@@ -155,6 +170,14 @@
 - 插件内置 [bStats](https://bstats.org/plugin/bukkit/Uno/36184)，插件 ID **36184**，依赖 `org.bstats:bstats-bukkit:3.2.1`，通过 `maven-shade-plugin` 打进 jar 并重定位到 `cn.llsgllsg.uno.bstats`。
 - bStats 只上报匿名的基础服务端信息（服务端与插件版本、在线人数等），可在 `plugins/bStats/config.yml` 里关闭（`enabled: false`）。
 
+## 自动发布（GitHub Actions）
+
+- 工作流：`.github/workflows/release.yml`（名称 **Auto Release**）。
+- **打 tag 触发**：`git tag v1.1.0 && git push origin v1.1.0` → 用该 tag 的版本号（去掉前缀 `v`）构建，并把 `UNO-1.1.0.jar`、`UNO-ResourcePack-1.1.0.zip`、`pack-preview.png` 上传到 GitHub Release（GitHub 自动生成发布说明）。
+- **手动触发**：在 GitHub 的 Actions 页面选 **Auto Release** → Run workflow → 选择 `patch` / `minor` / `major`。工作流会自动把 `pom.xml` 的版本号 +1、提交 `chore(release): vX.Y.Z`、打 tag 并推送，然后构建并创建 Release。
+- 构建环境：Ubuntu + Temurin JDK 25 + Maven 3.9，命令 `mvn -B -DskipTests clean package`（jar 内的 `plugin.yml`、bStats 版本号都来自 `pom.xml` 的 `project.version`）。
+- 注意：本仓库 `dist/UNO-ResourcePack.zip`、`dist/pack-preview.png` 是生成脚本的产物并已提交进仓库；改了贴图/字体后要本地重新运行 `tools/gen_resource_pack.py` 并提交，Release 才会带上新资源包。
+
 ## 目录结构
 
 ```
@@ -163,8 +186,9 @@ uno/
 ├─ README.md
 ├─ LICENSE                       本项目（代码 + 原创素材）的 MIT 许可
 ├─ NOTICE.md                     上游 minopp 的 MIT 代码许可、私有素材声明与 bStats 声明
+├─ .github\workflows\release.yml 自动发布 Release 的工作流
 ├─ dist\
-│  ├─ UNO-1.0.0.jar              成品插件
+│  ├─ UNO-1.1.0.jar              成品插件
 │  ├─ UNO-ResourcePack.zip       成品资源包
 │  └─ pack-preview.png           牌面 + 动作图标预览
 ├─ resource-pack\                资源包展开目录（pack.mcmeta + assets）

@@ -31,64 +31,81 @@ public class Menus {
 
     public void openHelp(CommandSender sender) {
         String s = "<gold><bold>🃏 UNO 帮助</bold></gold> <dark_gray>UNO 牌桌插件</dark_gray>\n"
-                + "<gray>游戏开始时，你的背包会被暂存并清空，换发 4 件 UNO 物品；牌局结束、主动退出或中途掉线时，你的背包会自动原样恢复。</gray>\n"
+                + "<gray>游戏开始时，你的背包会被暂存并清空，换发 4 件 UNO 物品；牌局结束或主动退出时，你的背包会自动原样恢复。中途掉线会立刻恢复背包，并由 AI 接管你的手牌；重新上线后由你接着打。</gray>\n"
                 + "<gold>快捷物品</gold>\n"
                 + "<white>UNO 手牌</white> <dark_gray>—</dark_gray> 显示当前选中的牌面；<white>左键</white> 切到下一张，<white>右键</white> 打出；动作栏上方并排显示你的整手牌（金色边框为当前选中）\n"
-                + "<white>摸牌</white> <dark_gray>—</dark_gray> 摸一张牌 / 过牌 / 承受罚抽（左键或右键都可以）\n"
+                + "<white>摸牌</white> <dark_gray>—</dark_gray> 摸一张牌 / 过牌 / 承受罚抽\n"
                 + "<white>喊 UNO</white> <dark_gray>—</dark_gray> 手牌只剩 1 张时喊出 UNO\n"
                 + "<white>退出</white> <dark_gray>—</dark_gray> 退出游戏并恢复背包（若牌局进行中，本局会结束）\n"
-                + "<gray>右键牌桌方块可以入座并打开牌桌菜单。掉线的玩家会立刻恢复背包，并由 AI 临时接管其手牌；重新上线后可继续亲手打。</gray>\n"
-                + "<gold>自动匹配大厅</gold>\n"
-                + "<gray>第一位真人入座时，空位会自动补满 3 个机器人，并发出全服可点击的广播；<white>60 秒</white>倒计时结束后自动开局。其他真人入座（或点广播传送）会顶替一个机器人，直接接手它的手牌。一局结束后机器人会自动离场；如果大厅里没有真人了，倒计时会取消、机器人也会清掉。</gray>\n"
-                + "<gold>基础命令</gold>\n"
-                + "<white>/uno create</white> <dark_gray>—</dark_gray> 在面前放一张牌桌并自动入座\n"
-                + "<white>/uno menu</white> <dark_gray>—</dark_gray> 打开牌桌菜单\n"
+                + "<gold>开始游戏</gold>\n"
+                + "<gray>右键牌桌方块即可入座，再右键一次打开菜单——普通玩家的菜单里只有一个「开始游戏」按钮：牌桌上只有你一个真人时，会自动补齐 3 个机器人直接开局；还有别的真人时不能直接开，需要大家点击聊天栏的按钮投票，过半同意才会开局。</gray>\n"
+                + "<gold>自动匹配 / 野外 UNO</gold>\n"
+                + "<gray>第一位真人入座后，空位自动补满 3 个机器人，并向全服广播（点击可直接传送到牌桌并入座），<white>60 秒</white>后自动开局。用 <white>/uno wild</white> 可以在任意地点摆一桌野外 UNO，同样全服广播邀请，打完自动收摊。一局结束后机器人自动离场。</gray>\n"
+                + "<gold>常用命令</gold>\n"
+                + "<white>/uno wild</white> <dark_gray>—</dark_gray> 随地开一桌野外 UNO（不用牌桌，全服邀请，打完自动收摊）\n"
+                + "<white>/uno vote &lt;yes|no&gt;</white> <dark_gray>—</dark_gray> 同意 / 拒绝对局开局投票\n"
                 + "<white>/uno join [北|东|南|西]</white> <dark_gray>—</dark_gray> 入座\n"
-                + "<white>/uno tp [牌桌编号]</white> <dark_gray>—</dark_gray> 传送到牌桌旁边并直接入座\n"
                 + "<white>/uno leave</white> <dark_gray>—</dark_gray> 离座 / 退出游戏\n"
-                + "<white>/uno start</white> <dark_gray>—</dark_gray> 开始游戏（至少 2 人）\n"
-                + "<white>/uno bot [名字]</white> <dark_gray>—</dark_gray> 添加一个电脑玩家\n"
+                + "<white>/uno tp [牌桌编号]</white> <dark_gray>—</dark_gray> 传送到牌桌旁边并直接入座\n"
+                + "<white>/uno menu</white> <dark_gray>—</dark_gray> 查看快捷提示 / 开始游戏\n"
                 + "<white>/uno play &lt;序号&gt; [红|黄|绿|蓝]</white> <dark_gray>—</dark_gray> 打出第 N 张手牌\n"
-                + "<white>/uno doubt</white> <dark_gray>—</dark_gray> 质疑没喊 UNO 的玩家\n"
-                + "<white>/uno rules</white> <dark_gray>—</dark_gray> 规则设置与锁定\n"
-                + "<white>/uno rule &lt;1-7&gt;</white> <dark_gray>—</dark_gray> 切换某条规则\n"
+                + "<white>/uno doubt [座位]</white> <dark_gray>—</dark_gray> 质疑没喊 UNO 的玩家\n"
                 + "<white>/uno info</white> <dark_gray>—</dark_gray> 查看牌桌信息\n"
                 + "<white>/uno list</white> <dark_gray>—</dark_gray> 列出全部牌桌\n"
-                + "<white>/uno award [clear]</white> <dark_gray>—</dark_gray> 把手中物品设为本桌胜利奖励\n"
-                + "<gold>管理员命令</gold> <gray>（权限 uno.admin）</gray>\n"
-                + "<white>/uno stop</white> <dark_gray>—</dark_gray> 终止当前牌局\n"
-                + "<white>/uno reset</white> <dark_gray>—</dark_gray> 重置牌桌（清空座位）\n"
-                + "<white>/uno remove</white> <dark_gray>—</dark_gray> 拆除牌桌\n"
-                + "<white>/uno removebot &lt;座位&gt;</white> <dark_gray>—</dark_gray> 移除电脑玩家\n"
-                + "<white>/uno lock</white> <dark_gray>—</dark_gray> 锁定 / 解锁规则\n"
+                + "<gold>管理员命令</gold> <gray>（权限 uno.admin；规则只有管理员可以修改）</gray>\n"
+                + "<white>/uno create</white> <dark_gray>—</dark_gray> 在面前放一张固定牌桌\n"
+                + "<white>/uno start|stop|reset</white> <dark_gray>—</dark_gray> 开始 / 终止 / 重置牌局\n"
+                + "<white>/uno rules</white>、<white>/uno rule &lt;1-7&gt;</white>、<white>/uno lock</white> <dark_gray>—</dark_gray> 规则设置\n"
+                + "<white>/uno bot [名字]</white>、<white>/uno removebot &lt;座位&gt;</white>、<white>/uno remove</white>、<white>/uno award [clear]</white>\n"
                 + "<gray>多数子命令可以带牌桌编号前缀，例如 /uno play ab12 3；不带时自动使用你所在的牌桌。</gray>";
         sender.sendMessage(Ui.mm(s));
     }
 
     public void openTableMenu(Player player, UnoTable table) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🃏 UNO 牌桌</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>");
         CardGame game = table.game;
+        boolean admin = player.hasPermission("uno.admin");
+        if (!admin) {
+            // Regular players only get the single "start game" button (solo -> 3 robots, several
+            // humans -> a vote); the detailed rule listing is admin-only.
+            if (game == null) {
+                StringBuilder sb = new StringBuilder();
+                sb.append("<gold><bold>🃏 UNO 牌桌</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>\n");
+                if (table.lobbyDeadline > 0) {
+                    long sec = Math.max(1, (table.lobbyDeadline - System.currentTimeMillis() + 999) / 1000);
+                    sb.append("<green>⏳ 匹配中，").append(sec).append(" 秒后自动开局</green>\n");
+                }
+                if (table.seatOf(player.getUniqueId()) != null) {
+                    sb.append(btn("<gold>[ ▶ 开始游戏 ]</gold>", "/uno start",
+                            "只有你一个真人时：自动补齐 3 个机器人直接开局；有其他真人时：发起投票"));
+                } else {
+                    sb.append("<gray>右键牌桌即可入座。</gray>");
+                }
+                player.sendMessage(Ui.mm(sb.toString()));
+            } else {
+                CardPlayer current = game.getCurrentPlayer();
+                String s = "<gold><bold>🃏 UNO</bold></gold> <dark_gray>#" + table.shortId() + "</dark_gray> <green>· 游戏进行中</green>\n"
+                        + "<gray>顶牌：</gray>" + cardTag(game.topCard)
+                        + (current != null ? " <gray>· 轮到：</gray><gold>" + current.name + "</gold>" : "")
+                        + "\n<gray>出牌请用快捷栏的「UNO 手牌」，摸牌 / 喊 UNO / 退出用对应的快捷物品。</gray>";
+                player.sendMessage(Ui.mm(s));
+            }
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("<gold><bold>🃏 UNO 牌桌</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>")
+                .append(" <dark_gray>[管理员视图]</dark_gray>");
         if (game == null) {
             if (table.lobbyDeadline > 0) {
                 long sec = Math.max(1, (table.lobbyDeadline - System.currentTimeMillis() + 999) / 1000);
                 sb.append(" <green>· ⏳ 匹配中，<yellow>").append(sec).append(" 秒</yellow>后自动开局</green>\n");
-                sb.append("<gray>真人玩家加入会顶替机器人并接手它的手牌；倒计时结束时自动开始。</gray>\n");
             } else {
                 sb.append(" <gray>· 等待开局</gray>\n");
             }
-            sb.append("<gray>规则：</gray>");
-            for (int i = 0; i < 7; i++) {
-                boolean on = table.rules.get(i);
-                sb.append(i == 0 ? " " : " <dark_gray>·</dark_gray> ");
-                sb.append(on ? "<green>" : "<dark_gray><strike>").append(TableRuleConfig.SHORT_LABELS[i])
-                        .append(on ? "</green>" : "</strike></dark_gray>");
-            }
-            if (table.rulesLocked) sb.append(" <gray>🔒</gray>");
+            sb.append("<dark_gray>规则：仅管理员可设置</dark_gray>\n");
+            if (table.temporary) sb.append("<aqua>🌍 野外牌桌：本局结束后自动收摊</aqua>\n");
+            for (Seat seat : Seat.values()) if (table.seats.get(seat) != null) sb.append(seatLine(table, seat)).append("\n");
             sb.append("\n");
-            for (Seat seat : Seat.values()) sb.append(seatLine(table, seat)).append("\n");
-            sb.append("\n");
-            sb.append(btn("<gold>[ ▶ 开始游戏 ]</gold>", "/uno start", "至少 2 人即可开局"));
+            sb.append(btn("<gold>[ ▶ 开始游戏 ]</gold>", "/uno start", "直接开局 / 发起投票"));
             sb.append("  ").append(btn("<aqua>[ 🤖 添加电脑 ]</aqua>", "/uno bot", "添加一个 AI 对手"));
             sb.append("  ").append(btn("<yellow>[ ⚙ 规则设置 ]</yellow>", "/uno rules", "查看和修改规则"));
             sb.append("\n");
@@ -110,7 +127,7 @@ public class Menus {
                 if (current.uuid.equals(player.getUniqueId())) sb.append(" <green><bold>（你）</bold></green>");
             }
             sb.append("\n");
-            for (Seat seat : Seat.values()) sb.append(seatLine(table, seat)).append("\n");
+            for (Seat seat : Seat.values()) if (table.seats.get(seat) != null) sb.append(seatLine(table, seat)).append("\n");
             sb.append("\n");
             boolean seated = table.seatOf(player.getUniqueId()) != null;
             if (seated) {

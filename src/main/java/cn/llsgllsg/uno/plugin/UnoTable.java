@@ -112,6 +112,13 @@ public class UnoTable {
     public long lobbyStartedAt = 0;
     public static final long LOBBY_WAIT_MS = 60_000L;
     private long lastLobbySyncSecond = -1;
+    /** True for an improvised "/uno wild" table: no blocks, not persisted, removed after the round. */
+    public boolean temporary = false;
+    /** Start-vote state for tables with several humans; 0 means no vote is running. */
+    public long startVoteDeadline = 0;
+    public static final long START_VOTE_MS = 30_000L;
+    private final Map<UUID, Boolean> startVotes = new HashMap<>();
+    private UUID voteInitiator = null;
     /** Names of players / robots that already left their seat, so the final score board can still show them. */
     private final Map<UUID, String> knownNames = new HashMap<>();
 
@@ -480,9 +487,11 @@ public class UnoTable {
         String who = trigger == null ? "有玩家" : trigger.getName();
         int bots = 0;
         for (CardPlayer cp : seats.values()) if (isReplaceableBot(cp)) bots++;
-        String text = "<gold><bold>🃏 UNO 牌桌 #" + shortId() + " 开始匹配！</bold></gold> <yellow>" + who
-                + " 已入座，" + bots + " 个机器人陪玩，<red><bold>60 秒</bold></red>后自动开局。</yellow>\n"
-                + "<click:run_command:'/uno tp " + shortId() + "'><hover:show_text:'点击传送到 UNO 牌桌并入座；真人会顶替一个机器人！'><aqua><bold>[ 🚀 点击传送到 UNO 桌 ]</bold></aqua></hover></click>"
+        String title = temporary
+                ? "<gold><bold>🌍 野外 UNO 开局啦！</bold></gold> <yellow>" + who + " 随手摆了一桌野外 UNO"
+                : "<gold><bold>🃏 UNO 牌桌 #" + shortId() + " 开始匹配！</bold></gold> <yellow>" + who + " 已入座";
+        String text = title + "，#" + shortId() + "，" + bots + " 个机器人陪玩，<red><bold>60 秒</bold></red>后自动开局。</yellow>\n"
+                + "<click:run_command:'/uno tp " + shortId() + "'><hover:show_text:'点击传送到这桌 UNO 并入座；真人会顶替一个机器人！'><aqua><bold>[ 🚀 点击传送并加入 ]</bold></aqua></hover></click>"
                 + " <gray>· 真人加入可直接顶替机器人，快来抢座！</gray>";
         Component msg = Ui.mm(text);
         for (Player online : Bukkit.getOnlinePlayers()) online.sendMessage(msg);
@@ -606,6 +615,7 @@ public class UnoTable {
         lobbyDeadline = 0;
         lobbyStartedAt = 0;
         lastLobbySyncSecond = -1;
+        cancelStartVote();
         prepareInventories();
         handleReport(report, initiator);
         return true;
@@ -646,6 +656,7 @@ public class UnoTable {
         lobbyDeadline = 0;
         lobbyStartedAt = 0;
         lastLobbySyncSecond = -1;
+        cancelStartVote();
         plugin.tables.save();
         sync();
     }
@@ -658,6 +669,7 @@ public class UnoTable {
         lobbyDeadline = 0;
         lobbyStartedAt = 0;
         lastLobbySyncSecond = -1;
+        cancelStartVote();
         // Do not let bots instantly start the next round; require a human action.
         suppressAutoStart = true;
         for (CardPlayer cp : seats.values()) {
@@ -692,6 +704,7 @@ public class UnoTable {
         }
         if (removedBots) broadcastSeated(Ui.mm("<gray>🤖 机器人已自动离场。</gray>"));
         plugin.tables.save();
+        if (temporary) plugin.tables.removeTable(this);
     }
 
     // ------------------------------------------------------------- main tick
@@ -769,6 +782,14 @@ public class UnoTable {
             plugin.tables.save();
             sync();
         }
+        if (temporary && lobbyDeadline <= 0 && !hasHumanSeat()) {
+            plugin.tables.removeTable(this);
+            return;
+        }
+        if (startVoteDeadline > 0) {
+            checkStartVote(now >= startVoteDeadline);
+            if (game != null) return;
+        }
         if (lobbyDeadline > 0) {
             if (!hasHumanSeat()) {
                 // Nobody is waiting any more: cancel the countdown and clean the robots away.
@@ -819,6 +840,109 @@ public class UnoTable {
             Player p = Bukkit.getPlayer(cp.uuid);
             if (p != null) p.sendActionBar(bar);
         }
+    }
+
+    // ---------------------------------------------------------- start vote
+
+    /**
+     * Called when a player clicks "开始游戏": a lone human gets three robots and starts at once,
+     * while a table with several humans has to pass a majority vote first.
+     */
+    public void requestStart(Player player) {
+        if (game != null) {
+            sendMsg(player, "<red>游戏已经在进行中了。</red>");
+            return;
+        }
+        if (seatOf(player.getUniqueId()) == null) {
+            sendMsg(player, "<red>请先入座再开始游戏。</red>");
+            return;
+        }
+        int humans = humanSeatCount();
+        if (player.hasPermission("uno.admin") || humans <= 1) {
+            fillLobbyBots();
+            startGame(player);
+            return;
+        }
+        if (startVoteDeadline > 0) {
+            sendMsg(player, "<yellow>已经开始投票了，请在聊天栏点击 [✔ 同意] 或 [✖ 拒绝]。</yellow>");
+            return;
+        }
+        beginStartVote(player);
+    }
+
+    public int humanSeatCount() {
+        int n = 0;
+        for (CardPlayer cp : seats.values()) {
+            if (!cp.isBot()) n++;
+        }
+        return n;
+    }
+
+    private void beginStartVote(Player initiator) {
+        startVoteDeadline = System.currentTimeMillis() + START_VOTE_MS;
+        startVotes.clear();
+        voteInitiator = initiator.getUniqueId();
+        startVotes.put(initiator.getUniqueId(), true);
+        broadcastSeated(Ui.mm("<gold><bold>🗳 UNO #" + shortId() + " 开局投票</bold></gold> <yellow>" + initiator.getName()
+                + " 想开始游戏（共 " + humanSeatCount() + " 名真人）。</yellow> <gray>30 秒内过半真人同意即开局。</gray>\n"
+                + "<click:run_command:'/uno vote yes'><hover:show_text:'同意现在开局'><green><bold>[ ✔ 同意 ]</bold></green></hover></click> "
+                + "<click:run_command:'/uno vote no'><hover:show_text:'拒绝现在开局'><red><bold>[ ✖ 拒绝 ]</bold></red></hover></click>"));
+        checkStartVote(false);
+    }
+
+    /** Records a vote of a seated human; returns true when the vote was accepted. */
+    public boolean voteStart(Player player, boolean yes) {
+        if (game != null || startVoteDeadline <= 0) {
+            sendMsg(player, "<yellow>当前没有进行中的开局投票。</yellow>");
+            return false;
+        }
+        CardPlayer cp = playerOf(player.getUniqueId());
+        if (cp == null || cp.isBot()) {
+            sendMsg(player, "<red>只有入座的真人玩家可以投票。</red>");
+            return false;
+        }
+        Boolean previous = startVotes.put(player.getUniqueId(), yes);
+        if (previous == null || previous != yes) {
+            broadcastSeated(Ui.mm("<gray>🗳 " + player.getName() + (yes ? " 同意了开局。</gray>" : " 拒绝了开局。</gray>")));
+        }
+        checkStartVote(false);
+        return true;
+    }
+
+    private void checkStartVote(boolean timeout) {
+        if (startVoteDeadline <= 0 || game != null) return;
+        int humans = 0, yes = 0, no = 0;
+        for (CardPlayer cp : seats.values()) {
+            if (cp.isBot()) continue;
+            humans++;
+            Boolean v = startVotes.get(cp.uuid);
+            if (v == null) continue;
+            if (v) yes++;
+            else no++;
+        }
+        if (humans == 0) {
+            cancelStartVote();
+            return;
+        }
+        if (yes * 2 > humans) {
+            UUID init = voteInitiator;
+            cancelStartVote();
+            fillLobbyBots();
+            Player initiator = init == null ? null : Bukkit.getPlayer(init);
+            broadcastSeated(Ui.mm("<green><bold>✅ 投票通过（" + yes + "/" + humans + " 同意），牌局开始！</bold></green>"));
+            startGame(initiator != null ? initiator : Bukkit.getConsoleSender());
+            return;
+        }
+        if (no * 2 >= humans || yes + no >= humans || timeout) {
+            cancelStartVote();
+            broadcastSeated(Ui.mm("<yellow>🗳 开局投票未通过，牌局继续等待。可以稍后再点「开始游戏」发起投票。</yellow>"));
+        }
+    }
+
+    private void cancelStartVote() {
+        startVoteDeadline = 0;
+        startVotes.clear();
+        voteInitiator = null;
     }
 
     private long computeDelay(CardPlayer cp) {

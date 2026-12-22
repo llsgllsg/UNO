@@ -408,29 +408,30 @@ def make_action_icon(kind):
 # The action bar's hand HUD can span several lines. Vanilla text cannot insert line
 # breaks in an action bar, but a bitmap-font glyph may be taller than one 9px text line:
 # the client draws it with its top at (baseline - ascent). Each "band" therefore holds the
-# same 54 cards drawn at the bottom of a taller cell (30, 64, 98, 132 px); mixing bands in
+# same 54 cards drawn at the bottom of a taller cell (48, 100, 152, 204 px); mixing bands in
 # one row makes every card's bottom edge line up on the action bar baseline.
-FONT_CELL_W = 56
-FONT_CARD_W, FONT_CARD_H = 22, 30
-FONT_HEIGHT = 30          # rendered glyph height in GUI pixels of band 0 (ascent = height)
-FONT_ROW_PITCH = 34       # vertical distance between two HUD rows
+# 2026-12-22: cards enlarged from 22x30 to 36x48 (crisper, easier to read).
+FONT_CELL_W = 48
+FONT_CARD_W, FONT_CARD_H = 36, 48
+FONT_HEIGHT = 48          # rendered glyph height in GUI pixels of band 0 (ascent = height)
+FONT_ROW_PITCH = 52       # vertical distance between two HUD rows
 FONT_BANDS = 4            # maximum number of HUD rows
 FONT_NORMAL_BASE = 0xE000
 FONT_SELECTED_BASE = 0xE100
 FONT_BAND_STRIDE = 0x200
-FONT_ADVANCE = 23         # bitmap advance = int(0.5 + lastNonTransparentColumn) + 1
+FONT_ADVANCE = 37         # bitmap advance = int(0.5 + lastNonTransparentColumn) + 1
 # "space" provider glyphs used to jump back to the left edge in the middle of a line.
-SPACE_RESET_BASE = 0xF100  # U+F100 + count  -> advance = -23 * count
-SPACE_LEAD_BASE = 0xF200   # U+F200 + d      -> advance = +11.5 * d
+SPACE_RESET_BASE = 0xF100  # U+F100 + count  -> advance = -37 * count
+SPACE_LEAD_BASE = 0xF200   # U+F200 + d      -> advance = +18.5 * d
 
 
 def _small_face(img, selected):
-    """22x30 HUD copy of a card face; the selected one gets a bright golden border."""
+    """36x48 HUD copy of a card face; the selected one gets a bright golden border."""
     small = img.resize((FONT_CARD_W, FONT_CARD_H), Image.LANCZOS)
     if selected:
         d = ImageDraw.Draw(small)
-        d.rounded_rectangle([0, 0, FONT_CARD_W - 1, FONT_CARD_H - 1], radius=3,
-                            outline=(255, 196, 36, 255), width=2)
+        d.rounded_rectangle([0, 0, FONT_CARD_W - 1, FONT_CARD_H - 1], radius=4,
+                            outline=(255, 196, 36, 255), width=3)
     return small
 
 
