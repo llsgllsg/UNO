@@ -1,27 +1,13 @@
-# UNO · Paper 插件版（UNO 牌桌）
+# UNO · Paper 插件版
 
-把 Fabric 模组 [zbx1425/minopp](https://github.com/zbx1425/minopp)（Minecraft 里的 UNO 牌桌，原项目名 minopp）移植为**纯服务端 Paper 插件**，游戏内名称统一为 **UNO**。
-插件端实现方式参照 [7yunluo/MahjongPlay](https://github.com/7yunluo/MahjongPlay)：不要求客户端装模组，牌桌用服务端展示实体（`ItemDisplay` / `TextDisplay`）绘制，界面用可点击的聊天消息（MiniMessage）与动作栏位图字体手牌实现，音效用原版声音事件。客户端只需要装配套资源包。
+把 Fabric 模组 [zbx1425/minopp](https://github.com/zbx1425/minopp)（Minecraft 里的 UNO 牌桌，原项目名 minopp）移植为**纯服务端 Paper 插件**
+仅需要客户端安装材质包即可
 
-- 仓库：<https://github.com/llsgllsg/UNO>
-- 插件：`dist/UNO-1.1.0.jar`
-- 资源包：`dist/UNO-ResourcePack.zip`
-- 牌面预览：`dist/pack-preview.png`
-- 贴图/模型生成脚本：`tools/gen_resource_pack.py`
-
-## 环境与构建
-
-| 项目 | 版本 |
-|---|---|
-| 服务端 | Paper 26.2+（编译用 `paper-api 26.2.build.128-stable`，实机测试用 Paper 26.3 build 277） |
-| Java | 服务端需 Java 25 |
-| 构建 | Maven 3.9+，JDK 25：`mvn -q -DskipTests clean package` → `target/UNO-1.1.0.jar` |
-| 资源包格式 | Minecraft 26.3 的 `min_format/max_format: [97, 1]`（默认生成）；需要给 26.2 客户端用时运行 `python tools\gen_resource_pack.py 26.2`（生成 `[88, 0]`） |
 
 ## 安装
 
-1. 把 `UNO-1.1.0.jar` 放进服务端 `plugins/`，重启服务器即可（无额外依赖）。
-2. **给客户端启用资源包**：把 `UNO-ResourcePack.zip` 放进客户端的 `resourcepacks/` 并在「资源包」界面启用（如果之前装过旧的 `UNO-ResourcePack.zip`，请删掉/停用）。不装资源包时所有牌会显示为原版纸张，玩法仍可用但看不到牌面。
+1. 将插件放入plugins文件夹
+2. 设置服务器分发资源包
 3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` / 规则设置等管理命令；房主也可以拆自己的牌桌。**规则只有管理员可以查看和修改**，普通玩家的牌桌菜单里不会显示规则详情。
 4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份）。
 
