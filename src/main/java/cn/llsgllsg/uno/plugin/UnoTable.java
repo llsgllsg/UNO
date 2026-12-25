@@ -413,7 +413,7 @@ public class UnoTable {
         CardPlayer cp = createBot(seat, name, true);
         suppressAutoStart = false;
         botStartAt = 0;
-        broadcastSeated(Ui.mm("<green>🤖 " + cp.name + " 加入了牌桌（" + seat.cn + "）。</green>"));
+        broadcastSeated(Ui.mm("<green>" + cp.name + " 加入了牌桌（" + seat.cn + "）。</green>"));
         plugin.tables.save();
         sync();
         return true;
@@ -488,10 +488,10 @@ public class UnoTable {
         int bots = 0;
         for (CardPlayer cp : seats.values()) if (isReplaceableBot(cp)) bots++;
         String title = temporary
-                ? "<gold><bold>🌍 野外 UNO 开局啦！</bold></gold> <yellow>" + who + " 随手摆了一桌野外 UNO"
-                : "<gold><bold>🃏 UNO 牌桌 #" + shortId() + " 开始匹配！</bold></gold> <yellow>" + who + " 已入座";
+                ? "<gold><bold>野外 UNO 开局啦！</bold></gold> <yellow>" + who + " 随手摆了一桌野外 UNO"
+                : "<gold><bold>UNO 牌桌 #" + shortId() + " 开始匹配！</bold></gold> <yellow>" + who + " 已入座";
         String text = title + "，#" + shortId() + "，" + bots + " 个机器人陪玩，<red><bold>60 秒</bold></red>后自动开局。</yellow>\n"
-                + "<click:run_command:'/uno tp " + shortId() + "'><hover:show_text:'点击传送到这桌 UNO 并入座；真人会顶替一个机器人！'><aqua><bold>[ 🚀 点击传送并加入 ]</bold></aqua></hover></click>"
+                + "<click:run_command:'/uno tp " + shortId() + "'><hover:show_text:'点击传送到这桌 UNO 并入座；真人会顶替一个机器人！'><aqua><bold>[ 点击传送并加入 ]</bold></aqua></hover></click>"
                 + " <gray>· 真人加入可直接顶替机器人，快来抢座！</gray>";
         Component msg = Ui.mm(text);
         for (Player online : Bukkit.getOnlinePlayers()) online.sendMessage(msg);
@@ -572,7 +572,7 @@ public class UnoTable {
             return false;
         }
         seats.remove(seat);
-        broadcastSeated(Ui.mm("<gray>🤖 " + cp.name + " 离开了牌桌。</gray>"));
+        broadcastSeated(Ui.mm("<gray>" + cp.name + " 离开了牌桌。</gray>"));
         plugin.tables.save();
         sync();
         return true;
@@ -702,7 +702,7 @@ public class UnoTable {
                 removedBots = true;
             }
         }
-        if (removedBots) broadcastSeated(Ui.mm("<gray>🤖 机器人已自动离场。</gray>"));
+        if (removedBots) broadcastSeated(Ui.mm("<gray>机器人已自动离场。</gray>"));
         plugin.tables.save();
         if (temporary) plugin.tables.removeTable(this);
     }
@@ -833,7 +833,7 @@ public class UnoTable {
     }
 
     private void sendLobbyActionBar(long sec) {
-        Component bar = Ui.mm("<gold>🃏 UNO #" + shortId() + "</gold> <gray>·</gray> <yellow>⏳ " + sec
+        Component bar = Ui.mm("<gold>UNO #" + shortId() + "</gold> <gray>·</gray> <yellow>" + sec
                 + " 秒后自动开局</yellow> <gray>·</gray> <white>真人加入可顶替机器人</white>");
         for (CardPlayer cp : seats.values()) {
             if (cp.isBot()) continue;
@@ -864,7 +864,8 @@ public class UnoTable {
             return;
         }
         if (startVoteDeadline > 0) {
-            sendMsg(player, "<yellow>已经开始投票了，请在聊天栏点击 [✔ 同意] 或 [✖ 拒绝]。</yellow>");
+            sendMsg(player, "<yellow>已经开始投票了，请在物品栏的投票界面里选择「同意」或「拒绝」。</yellow>");
+            plugin.menus.openVoteMenu(player, this);
             return;
         }
         beginStartVote(player);
@@ -883,11 +884,28 @@ public class UnoTable {
         startVotes.clear();
         voteInitiator = initiator.getUniqueId();
         startVotes.put(initiator.getUniqueId(), true);
-        broadcastSeated(Ui.mm("<gold><bold>🗳 UNO #" + shortId() + " 开局投票</bold></gold> <yellow>" + initiator.getName()
-                + " 想开始游戏（共 " + humanSeatCount() + " 名真人）。</yellow> <gray>30 秒内过半真人同意即开局。</gray>\n"
-                + "<click:run_command:'/uno vote yes'><hover:show_text:'同意现在开局'><green><bold>[ ✔ 同意 ]</bold></green></hover></click> "
-                + "<click:run_command:'/uno vote no'><hover:show_text:'拒绝现在开局'><red><bold>[ ✖ 拒绝 ]</bold></red></hover></click>"));
+        broadcastSeated(Ui.mm("<gold><bold>UNO #" + shortId() + " 开局投票</bold></gold> <yellow>" + initiator.getName()
+                + " 想开始游戏（共 " + humanSeatCount() + " 名真人）。</yellow> <gray>30 秒内过半真人同意即开局，请在物品栏的投票界面中投票。</gray>"));
+        for (CardPlayer cp : seats.values()) {
+            if (cp.isBot()) continue;
+            Player p = Bukkit.getPlayer(cp.uuid);
+            if (p != null) plugin.menus.openVoteMenu(p, this);
+        }
         checkStartVote(false);
+    }
+
+    /** Number of "yes" votes in the current start vote. */
+    public int voteYesCount() {
+        int n = 0;
+        for (Boolean v : startVotes.values()) if (Boolean.TRUE.equals(v)) n++;
+        return n;
+    }
+
+    /** Number of "no" votes in the current start vote. */
+    public int voteNoCount() {
+        int n = 0;
+        for (Boolean v : startVotes.values()) if (Boolean.FALSE.equals(v)) n++;
+        return n;
     }
 
     /** Records a vote of a seated human; returns true when the vote was accepted. */
@@ -903,9 +921,10 @@ public class UnoTable {
         }
         Boolean previous = startVotes.put(player.getUniqueId(), yes);
         if (previous == null || previous != yes) {
-            broadcastSeated(Ui.mm("<gray>🗳 " + player.getName() + (yes ? " 同意了开局。</gray>" : " 拒绝了开局。</gray>")));
+            broadcastSeated(Ui.mm("<gray>" + player.getName() + (yes ? " 同意了开局。</gray>" : " 拒绝了开局。</gray>")));
         }
         checkStartVote(false);
+        if (startVoteDeadline > 0) plugin.menus.refreshVoteMenus(this);
         return true;
     }
 
@@ -929,20 +948,22 @@ public class UnoTable {
             cancelStartVote();
             fillLobbyBots();
             Player initiator = init == null ? null : Bukkit.getPlayer(init);
-            broadcastSeated(Ui.mm("<green><bold>✅ 投票通过（" + yes + "/" + humans + " 同意），牌局开始！</bold></green>"));
+            broadcastSeated(Ui.mm("<green><bold>投票通过（" + yes + "/" + humans + " 同意），牌局开始！</bold></green>"));
             startGame(initiator != null ? initiator : Bukkit.getConsoleSender());
             return;
         }
         if (no * 2 >= humans || yes + no >= humans || timeout) {
             cancelStartVote();
-            broadcastSeated(Ui.mm("<yellow>🗳 开局投票未通过，牌局继续等待。可以稍后再点「开始游戏」发起投票。</yellow>"));
+            broadcastSeated(Ui.mm("<yellow>开局投票未通过，牌局继续等待。可以稍后再点「开始游戏」发起投票。</yellow>"));
         }
     }
 
     private void cancelStartVote() {
+        boolean wasVoting = startVoteDeadline > 0;
         startVoteDeadline = 0;
         startVotes.clear();
         voteInitiator = null;
+        if (wasVoting) plugin.menus.closeVoteMenus(this);
     }
 
     private long computeDelay(CardPlayer cp) {
@@ -1096,7 +1117,7 @@ public class UnoTable {
                 if (award != null && !award.getType().isAir()) {
                     Map<Integer, ItemStack> leftover = p.getInventory().addItem(award.clone());
                     for (ItemStack l : leftover.values()) p.getWorld().dropItemNaturally(p.getLocation(), l);
-                    p.sendMessage(Ui.mm("<gold>🏆 你获得了本桌奖励：</gold><white>" + Ui.itemName(award) + "</white>"));
+                    p.sendMessage(Ui.mm("<gold>你获得了本桌奖励：</gold><white>" + Ui.itemName(award) + "</white>"));
                 }
             }
             case PARTICLE -> {
@@ -1269,9 +1290,9 @@ public class UnoTable {
         boolean playable = Menus.canPlayNow(game, cp, card, rules, myTurn);
         String state;
         if (myTurn) {
-            state = playable ? "<green>✔ 可出</green>" : "<red>✘ 不可出</red>";
+            state = playable ? "<green>可出</green>" : "<red>不可出</red>";
         } else if (playable) {
-            state = "<gold>⚡ 可抢出</gold>";
+            state = "<gold>可抢出</gold>";
         } else {
             state = "<gray>等待 " + (current == null ? "?" : current.name) + "</gray>";
         }
@@ -1577,11 +1598,11 @@ public class UnoTable {
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🃏 UNO</bold></gold> <dark_gray>#").append(shortId()).append("</dark_gray>");
+        sb.append("<gold><bold>UNO</bold></gold> <dark_gray>#").append(shortId()).append("</dark_gray>");
         if (game == null) {
             if (lobbyDeadline > 0) {
                 long sec = Math.max(1, (lobbyDeadline - System.currentTimeMillis() + 999) / 1000);
-                sb.append(" <gray>· ⏳ <yellow>").append(sec).append(" 秒后自动开局</yellow></gray>");
+                sb.append(" <gray>· <yellow>").append(sec).append(" 秒后自动开局</yellow></gray>");
             } else {
                 sb.append(" <gray>· 空闲</gray>");
             }

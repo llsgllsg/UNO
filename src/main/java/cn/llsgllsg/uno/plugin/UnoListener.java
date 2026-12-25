@@ -1,6 +1,7 @@
 package cn.llsgllsg.uno.plugin;
 
 import cn.llsgllsg.uno.plugin.game.CardPlayer;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -177,6 +178,18 @@ public class UnoListener implements Listener {
     /** UNO items must stay in the owner's own inventory: no chests, hoppers, frames, trades ... */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof Menus.Holder holder) {
+            event.setCancelled(true);
+            if (event.getWhoClicked() instanceof Player player) {
+                int raw = event.getRawSlot();
+                String action = raw >= 0 && raw < event.getView().getTopInventory().getSize()
+                        ? holder.actions.get(raw) : null;
+                if (action != null) {
+                    Bukkit.getScheduler().runTask(plugin, () -> plugin.menus.handleClick(player, holder, raw));
+                }
+            }
+            return;
+        }
         if (event.getView().getType() == InventoryType.CRAFTING) return;
         if (!plugin.handItem.isUnoItem(event.getCursor()) && !plugin.handItem.isUnoItem(event.getCurrentItem())) return;
         event.setCancelled(true);
@@ -187,6 +200,10 @@ public class UnoListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof Menus.Holder) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getView().getType() == InventoryType.CRAFTING) return;
         for (ItemStack it : event.getNewItems().values()) {
             if (plugin.handItem.isUnoItem(it)) {
@@ -199,6 +216,10 @@ public class UnoListener implements Listener {
     /** F (swap hands) would move the UNO items into the off hand, which is rendered in third person too. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
+        if (event.getPlayer().getOpenInventory().getTopInventory().getHolder() instanceof Menus.Holder) {
+            event.setCancelled(true);
+            return;
+        }
         if (plugin.handItem.isUnoItem(event.getMainHandItem()) || plugin.handItem.isUnoItem(event.getOffHandItem())) {
             event.setCancelled(true);
         }
@@ -210,6 +231,7 @@ public class UnoListener implements Listener {
         if (!plugin.handItem.isUnoItem(item)) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof Menus.Holder) return;
         if (validTable(player, item) == null) {
             discardStale(player);
             return;

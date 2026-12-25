@@ -10,7 +10,7 @@ import java.util.List;
  * Builds the action-bar hand from the custom bitmap font {@code llsgllsg:cards}.
  * <p>
  * The font has {@code FONT_BANDS} atlases. Band {@code b} contains the 54 card faces drawn
- * at the bottom of a glyph cell that is {@code 48 + 52*b} pixels tall, so a taller band
+ * at the bottom of a glyph cell that is {@code 32 + 36*b} pixels tall, so a taller band
  * reaches further above the action-bar baseline. Codepoint {@code U+E000 + b*0x200 + i} is the
  * normal face of card {@code i + 1} ({@code card.modelId() - 1}) in band {@code b} and
  * {@code U+E100 + b*0x200 + i} is the same face with a golden selection ring. The glyphs and
@@ -33,11 +33,11 @@ public final class Hud {
 
     /** Maximum number of rows shown in the action bar. */
     public static final int MAX_ROWS = 4;
-    /** Cards per row before the hand is wrapped onto another row (11 x 37px leaves room for the text). */
-    public static final int ROW_CAP = 11;
+    /** Cards per row before the hand is wrapped onto another row (13 x 25px leaves room for the text). */
+    public static final int ROW_CAP = 13;
 
-    private static final char RESET_BASE = '\uF100'; // + count -> advance -37*count
-    private static final char LEAD_BASE = '\uF200';  // + d     -> advance +18.5*d
+    private static final char RESET_BASE = '\uF100'; // + count -> advance -12.5*count
+    private static final char LEAD_BASE = '\uF200';  // + d     -> advance +12.5*d
 
     private Hud() {
     }
@@ -95,8 +95,9 @@ public final class Hud {
                 pos++;
             }
             if (r < rowCount - 1) {
-                // Move the pen back by the full width of the widest row so the next row starts from the left edge.
-                block = block.append(spacer((char) (RESET_BASE + widest)));
+                // The current row started with lead*12.5 px of centring and used count*25 px;
+                // move the pen back by exactly that much so the next row starts at the left edge.
+                block = block.append(spacer((char) (RESET_BASE + widest + count)));
             }
         }
         return block;

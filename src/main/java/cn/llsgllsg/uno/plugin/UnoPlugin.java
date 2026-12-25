@@ -34,6 +34,9 @@ public final class UnoPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
+        saveDefaultConfig();
+        Lang.load(getConfig().getString("language", "zh_cn"));
+        ExternalPackMerger.run(this);
         try {
             metrics = new Metrics(this, BSTATS_PLUGIN_ID);
         } catch (Throwable t) {

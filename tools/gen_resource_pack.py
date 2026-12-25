@@ -15,7 +15,7 @@ import shutil
 import sys
 import zipfile
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACK_DIR = os.path.join(ROOT, "resource-pack")
@@ -410,28 +410,34 @@ def make_action_icon(kind):
 # the client draws it with its top at (baseline - ascent). Each "band" therefore holds the
 # same 54 cards drawn at the bottom of a taller cell (48, 100, 152, 204 px); mixing bands in
 # one row makes every card's bottom edge line up on the action bar baseline.
-# 2026-12-22: cards enlarged from 22x30 to 36x48 (crisper, easier to read).
-FONT_CELL_W = 48
-FONT_CARD_W, FONT_CARD_H = 36, 48
-FONT_HEIGHT = 48          # rendered glyph height in GUI pixels of band 0 (ascent = height)
-FONT_ROW_PITCH = 52       # vertical distance between two HUD rows
+# 2026-12-26: back down to 24x32 GUI pixels and sharpened (the 36x48 version looked
+# blurry because the 256x348 source was downscaled without any sharpening pass).
+FONT_CELL_W = 75          # 75 * 54 = 4050 <= 4096 (bitmap font atlas width limit)
+FONT_CARD_W, FONT_CARD_H = 24, 32
+FONT_HEIGHT = 32          # rendered glyph height in GUI pixels of band 0 (ascent = height)
+FONT_ROW_PITCH = 36       # vertical distance between two HUD rows
 FONT_BANDS = 4            # maximum number of HUD rows
 FONT_NORMAL_BASE = 0xE000
 FONT_SELECTED_BASE = 0xE100
 FONT_BAND_STRIDE = 0x200
-FONT_ADVANCE = 37         # bitmap advance = int(0.5 + lastNonTransparentColumn) + 1
+FONT_ADVANCE = 25         # bitmap advance = int(0.5 + lastNonTransparentColumn) + 1
 # "space" provider glyphs used to jump back to the left edge in the middle of a line.
-SPACE_RESET_BASE = 0xF100  # U+F100 + count  -> advance = -37 * count
-SPACE_LEAD_BASE = 0xF200   # U+F200 + d      -> advance = +18.5 * d
+SPACE_RESET_BASE = 0xF100  # U+F100 + count  -> advance = -12.5 * count
+SPACE_LEAD_BASE = 0xF200   # U+F200 + d      -> advance = +12.5 * d (half a card width)
 
 
 def _small_face(img, selected):
-    """36x48 HUD copy of a card face; the selected one gets a bright golden border."""
-    small = img.resize((FONT_CARD_W, FONT_CARD_H), Image.LANCZOS)
+    """24x32 HUD copy of a card face; the selected one gets a bright golden border."""
+    # Down-sample in two steps with a sharpening pass in between so the digits and
+    # the corner marks stay crisp at the small HUD size.
+    small = img.resize((FONT_CARD_W * 3, FONT_CARD_H * 3), Image.LANCZOS)
+    small = small.filter(ImageFilter.UnsharpMask(radius=2.0, percent=130, threshold=1))
+    small = small.resize((FONT_CARD_W, FONT_CARD_H), Image.LANCZOS)
+    small = small.filter(ImageFilter.UnsharpMask(radius=0.7, percent=70, threshold=1))
     if selected:
         d = ImageDraw.Draw(small)
-        d.rounded_rectangle([0, 0, FONT_CARD_W - 1, FONT_CARD_H - 1], radius=4,
-                            outline=(255, 196, 36, 255), width=3)
+        d.rounded_rectangle([0, 0, FONT_CARD_W - 1, FONT_CARD_H - 1], radius=3,
+                            outline=(255, 196, 36, 255), width=2)
     return small
 
 
@@ -464,8 +470,8 @@ def write_card_font(faces, pack_dir):
             "chars": rows,
         })
     advances = {}
-    for c in range(1, 14):
-        advances[chr(SPACE_RESET_BASE + c)] = -float(FONT_ADVANCE * c)
+    for c in range(1, 31):
+        advances[chr(SPACE_RESET_BASE + c)] = -FONT_ADVANCE * 0.5 * c
     for d in range(0, 13):
         advances[chr(SPACE_LEAD_BASE + d)] = FONT_ADVANCE * 0.5 * d
     providers.append({"type": "space", "advances": advances})

@@ -4,13 +4,25 @@ import cn.llsgllsg.uno.plugin.game.Card;
 import cn.llsgllsg.uno.plugin.game.CardGame;
 import cn.llsgllsg.uno.plugin.game.CardPlayer;
 import cn.llsgllsg.uno.plugin.game.TableRuleConfig;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /**
- * Clickable chat menus built from MiniMessage commands.
+ * Inventory (chest) menus: every button is a real item in a 27-slot inventory.
+ * The only clickable chat text left in the plugin is the server-wide wild-table invite.
  */
 public class Menus {
 
@@ -20,17 +32,83 @@ public class Menus {
         this.plugin = plugin;
     }
 
-    private static String btn(String label, String command, String hover) {
-        return "<click:run_command:'" + command + "'><hover:show_text:'" + hover + "'><bold>" + label + "</bold></hover></click>";
+    public enum Kind {TABLE, RULES, COLOR, SWAP, DOUBT, VOTE}
+
+    /** Marks our inventories and carries the table / card / action mapping. */
+    public static final class Holder implements InventoryHolder {
+        public final Kind kind;
+        public final UUID tableId;
+        public final int cardIndex;
+        final Map<Integer, String> actions = new HashMap<>();
+        private Inventory inventory;
+
+        Holder(Kind kind, UUID tableId, int cardIndex) {
+            this.kind = kind;
+            this.tableId = tableId;
+            this.cardIndex = cardIndex;
+        }
+
+        void setInventory(Inventory inventory) {
+            this.inventory = inventory;
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
     }
+
+    private static final int SIZE = 27;
 
     private static String cardTag(Card card) {
         if (card == null) return "<gray>无</gray>";
         return "<color:" + card.displaySuit().hex() + "><bold>" + card.displayName() + "</bold></color>";
     }
 
+    private static String stripTags(String s) {
+        return s.replaceAll("<[^>]+>", "");
+    }
+
+    private Inventory create(Holder holder, String title) {
+        Inventory inv = Bukkit.createInventory(holder, SIZE, Ui.mm(title));
+        holder.setInventory(inv);
+        return inv;
+    }
+
+    private static void put(Inventory inv, Holder holder, int slot, Material material, String name,
+                            List<String> lore, String action) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Ui.mm(name));
+            if (lore != null && !lore.isEmpty()) {
+                List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
+                for (String line : lore) lines.add(Ui.mm(line));
+                meta.lore(lines);
+            }
+            item.setItemMeta(meta);
+        }
+        inv.setItem(slot, item);
+        if (action != null) holder.actions.put(slot, action);
+    }
+
+    private static void info(Inventory inv, int slot, Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Ui.mm(name));
+            if (lore != null && !lore.isEmpty()) {
+                List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
+                for (String line : lore) lines.add(Ui.mm(line));
+                meta.lore(lines);
+            }
+            item.setItemMeta(meta);
+        }
+        inv.setItem(slot, item);
+    }
+
     public void openHelp(CommandSender sender) {
-        String s = "<gold><bold>🃏 UNO 帮助</bold></gold> <dark_gray>UNO 牌桌插件</dark_gray>\n"
+        String s = "<gold><bold>UNO 帮助</bold></gold> <dark_gray>UNO 牌桌插件</dark_gray>\n"
                 + "<gray>游戏开始时，你的背包会被暂存并清空，换发 4 件 UNO 物品；牌局结束或主动退出时，你的背包会自动原样恢复。中途掉线会立刻恢复背包，并由 AI 接管你的手牌；重新上线后由你接着打。</gray>\n"
                 + "<gold>快捷物品</gold>\n"
                 + "<white>UNO 手牌</white> <dark_gray>—</dark_gray> 显示当前选中的牌面；<white>左键</white> 切到下一张，<white>右键</white> 打出；动作栏上方并排显示你的整手牌（金色边框为当前选中）\n"
@@ -38,7 +116,7 @@ public class Menus {
                 + "<white>喊 UNO</white> <dark_gray>—</dark_gray> 手牌只剩 1 张时喊出 UNO\n"
                 + "<white>退出</white> <dark_gray>—</dark_gray> 退出游戏并恢复背包（若牌局进行中，本局会结束）\n"
                 + "<gold>开始游戏</gold>\n"
-                + "<gray>右键牌桌方块即可入座，再右键一次打开菜单——普通玩家的菜单里只有一个「开始游戏」按钮：牌桌上只有你一个真人时，会自动补齐 3 个机器人直接开局；还有别的真人时不能直接开，需要大家点击聊天栏的按钮投票，过半同意才会开局。</gray>\n"
+                + "<gray>右键牌桌方块即可入座，再右键一次打开物品栏菜单——普通玩家的菜单里只有一个「开始游戏」按钮：牌桌上只有你一个真人时，会自动补齐 3 个机器人直接开局；还有别的真人时不能直接开，需要大家在物品栏菜单里投票，过半同意才会开局。</gray>\n"
                 + "<gold>自动匹配 / 野外 UNO</gold>\n"
                 + "<gray>第一位真人入座后，空位自动补满 3 个机器人，并向全服广播（点击可直接传送到牌桌并入座），<white>60 秒</white>后自动开局。用 <white>/uno wild</white> 可以在任意地点摆一桌野外 UNO，同样全服广播邀请，打完自动收摊。一局结束后机器人自动离场。</gray>\n"
                 + "<gold>常用命令</gold>\n"
@@ -47,7 +125,7 @@ public class Menus {
                 + "<white>/uno join [北|东|南|西]</white> <dark_gray>—</dark_gray> 入座\n"
                 + "<white>/uno leave</white> <dark_gray>—</dark_gray> 离座 / 退出游戏\n"
                 + "<white>/uno tp [牌桌编号]</white> <dark_gray>—</dark_gray> 传送到牌桌旁边并直接入座\n"
-                + "<white>/uno menu</white> <dark_gray>—</dark_gray> 查看快捷提示 / 开始游戏\n"
+                + "<white>/uno menu</white> <dark_gray>—</dark_gray> 打开牌桌菜单 / 开始游戏\n"
                 + "<white>/uno play &lt;序号&gt; [红|黄|绿|蓝]</white> <dark_gray>—</dark_gray> 打出第 N 张手牌\n"
                 + "<white>/uno doubt [座位]</white> <dark_gray>—</dark_gray> 质疑没喊 UNO 的玩家\n"
                 + "<white>/uno info</white> <dark_gray>—</dark_gray> 查看牌桌信息\n"
@@ -61,108 +139,88 @@ public class Menus {
         sender.sendMessage(Ui.mm(s));
     }
 
+    // ------------------------------------------------------------------ table
+
     public void openTableMenu(Player player, UnoTable table) {
         CardGame game = table.game;
         boolean admin = player.hasPermission("uno.admin");
-        if (!admin) {
-            // Regular players only get the single "start game" button (solo -> 3 robots, several
-            // humans -> a vote); the detailed rule listing is admin-only.
-            if (game == null) {
-                StringBuilder sb = new StringBuilder();
-                sb.append("<gold><bold>🃏 UNO 牌桌</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>\n");
-                if (table.lobbyDeadline > 0) {
-                    long sec = Math.max(1, (table.lobbyDeadline - System.currentTimeMillis() + 999) / 1000);
-                    sb.append("<green>⏳ 匹配中，").append(sec).append(" 秒后自动开局</green>\n");
-                }
-                if (table.seatOf(player.getUniqueId()) != null) {
-                    sb.append(btn("<gold>[ ▶ 开始游戏 ]</gold>", "/uno start",
-                            "只有你一个真人时：自动补齐 3 个机器人直接开局；有其他真人时：发起投票"));
-                } else {
-                    sb.append("<gray>右键牌桌即可入座。</gray>");
-                }
-                player.sendMessage(Ui.mm(sb.toString()));
-            } else {
-                CardPlayer current = game.getCurrentPlayer();
-                String s = "<gold><bold>🃏 UNO</bold></gold> <dark_gray>#" + table.shortId() + "</dark_gray> <green>· 游戏进行中</green>\n"
-                        + "<gray>顶牌：</gray>" + cardTag(game.topCard)
-                        + (current != null ? " <gray>· 轮到：</gray><gold>" + current.name + "</gold>" : "")
-                        + "\n<gray>出牌请用快捷栏的「UNO 手牌」，摸牌 / 喊 UNO / 退出用对应的快捷物品。</gray>";
-                player.sendMessage(Ui.mm(s));
-            }
-            return;
-        }
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🃏 UNO 牌桌</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>")
-                .append(" <dark_gray>[管理员视图]</dark_gray>");
+        boolean seated = table.seatOf(player.getUniqueId()) != null;
+        Holder holder = new Holder(Kind.TABLE, table.id, -1);
+        Inventory inv = create(holder, "UNO 牌桌 #" + table.shortId());
+
+        List<String> infoLore = new ArrayList<>();
         if (game == null) {
             if (table.lobbyDeadline > 0) {
                 long sec = Math.max(1, (table.lobbyDeadline - System.currentTimeMillis() + 999) / 1000);
-                sb.append(" <green>· ⏳ 匹配中，<yellow>").append(sec).append(" 秒</yellow>后自动开局</green>\n");
+                infoLore.add("<green>匹配中，" + sec + " 秒后自动开局</green>");
             } else {
-                sb.append(" <gray>· 等待开局</gray>\n");
-            }
-            sb.append("<dark_gray>规则：仅管理员可设置</dark_gray>\n");
-            if (table.temporary) sb.append("<aqua>🌍 野外牌桌：本局结束后自动收摊</aqua>\n");
-            for (Seat seat : Seat.values()) if (table.seats.get(seat) != null) sb.append(seatLine(table, seat)).append("\n");
-            sb.append("\n");
-            sb.append(btn("<gold>[ ▶ 开始游戏 ]</gold>", "/uno start", "直接开局 / 发起投票"));
-            sb.append("  ").append(btn("<aqua>[ 🤖 添加电脑 ]</aqua>", "/uno bot", "添加一个 AI 对手"));
-            sb.append("  ").append(btn("<yellow>[ ⚙ 规则设置 ]</yellow>", "/uno rules", "查看和修改规则"));
-            sb.append("\n");
-            sb.append(btn("<gray>[ 🚪 离开座位 ]</gray>", "/uno leave", "退出本桌"));
-            sb.append("  ").append(btn("<gray>[ 🔄 刷新 ]</gray>", "/uno menu", "刷新菜单"));
-            sb.append("\n<gray>开局时会备份并清空你的背包、换发 UNO 物品；结束后自动恢复。</gray>");
-            if (player.hasPermission("uno.admin") || player.getUniqueId().equals(table.owner)) {
-                sb.append("\n<dark_gray>房主/管理员：</dark_gray> ").append(btn("<red>[ 🗑 拆除牌桌 ]</red>", "/uno remove", "拆除这张牌桌"));
+                infoLore.add("<gray>等待开局</gray>");
             }
         } else {
-            sb.append(" <green>· 游戏进行中</green>\n");
-            sb.append("<gray>桌面顶牌：</gray>").append(cardTag(game.topCard));
-            sb.append(" <gray>· 牌堆</gray> <white>").append(game.deck.size()).append("</white>");
-            if (game.drawCount > 0) sb.append(" <red>· 罚抽 ").append(game.drawCount).append("</red>");
-            sb.append("\n<gray>方向：</gray>").append(game.isAntiClockwise ? "逆时针" : "顺时针");
             CardPlayer current = game.getCurrentPlayer();
-            if (current != null) {
-                sb.append(" <gray>· 轮到：</gray><gold>").append(current.name).append("</gold>");
-                if (current.uuid.equals(player.getUniqueId())) sb.append(" <green><bold>（你）</bold></green>");
-            }
-            sb.append("\n");
-            for (Seat seat : Seat.values()) if (table.seats.get(seat) != null) sb.append(seatLine(table, seat)).append("\n");
-            sb.append("\n");
-            boolean seated = table.seatOf(player.getUniqueId()) != null;
+            infoLore.add("<green>游戏进行中</green>");
+            infoLore.add("<gray>顶牌：</gray>" + cardTag(game.topCard));
+            if (current != null) infoLore.add("<gray>轮到：</gray><gold>" + current.name + "</gold>");
+            infoLore.add("<gray>牌堆：</gray><white>" + game.deck.size() + "</white> 张");
+            if (game.drawCount > 0) infoLore.add("<red>罚抽 " + game.drawCount + " 张</red>");
+            infoLore.add("<gray>方向：</gray>" + (game.isAntiClockwise ? "逆时针" : "顺时针"));
+        }
+        if (table.temporary) infoLore.add("<aqua>野外牌桌：本局结束后自动收摊</aqua>");
+        if (admin) infoLore.add("<dark_gray>管理员视图</dark_gray>");
+        info(inv, 4, Material.PAPER, "<gold><bold>UNO 牌桌</bold></gold> <dark_gray>#" + table.shortId() + "</dark_gray>", infoLore);
+
+        if (game == null) {
             if (seated) {
-                sb.append(btn("<red>[ 🚪 退出游戏 ]</red>", "/uno leave", "退出本局并恢复背包；本局会结束"));
-                sb.append("  ").append(btn("<yellow>[ 👀 质疑 UNO ]</yellow>", "/uno doubt", "怀疑没喊 UNO 的玩家"));
-                sb.append("\n<gray>出牌请用快捷栏的「UNO 手牌」：左键切换选中的牌，右键打出；摸牌、喊 UNO、退出 都有对应的快捷物品。动作栏上方会并排显示你的整手牌。</gray>");
-            } else {
-                if (table.hasReplaceableBot()) {
-                    sb.append(btn("<green>[ 🎮 顶替机器人加入 ]</green>", "/uno join", "入座并接手机器人的手牌，立刻开始打牌"));
-                    sb.append("\n<gray>你正在观战。点击上面的按钮顶替一个机器人；否则等本局结束后再入座。</gray>");
+                if (table.startVoteDeadline > 0) {
+                    long sec = Math.max(1, (table.startVoteDeadline - System.currentTimeMillis() + 999) / 1000);
+                    put(inv, holder, 11, Material.LIME_WOOL, "<green><bold>同意</bold></green>",
+                            List.of("同意现在开局", "开局投票剩余 " + sec + " 秒"), "vote_yes");
+                    put(inv, holder, 15, Material.RED_WOOL, "<red><bold>拒绝</bold></red>",
+                            List.of("拒绝现在开局"), "vote_no");
                 } else {
-                    sb.append("<gray>你正在观战。游戏结束后可以由座位加入。</gray>");
+                    put(inv, holder, 11, Material.LIME_CONCRETE, "<green><bold>开始游戏</bold></green>",
+                            List.of("牌桌上只有你一个真人时：自动补齐 3 个机器人直接开局", "还有其他真人时：发起开局投票"), "start");
+                }
+                put(inv, holder, 15, Material.OAK_DOOR, "<gray>离开座位</gray>", List.of("退出本桌"), "leave");
+            } else {
+                put(inv, holder, 11, Material.LIME_CONCRETE, "<green><bold>入座</bold></green>", List.of("加入这张牌桌"), "join");
+            }
+            if (admin) {
+                put(inv, holder, 9, Material.PLAYER_HEAD, "<aqua>添加电脑</aqua>", List.of("添加一个 AI 对手"), "bot");
+                put(inv, holder, 13, Material.BOOK, "<yellow>规则设置</yellow>", List.of("查看和修改规则"), "rules");
+                if (admin || player.getUniqueId().equals(table.owner)) {
+                    put(inv, holder, 17, Material.TNT, "<red>拆除牌桌</red>", List.of("拆除这张牌桌"), "remove");
                 }
             }
-            sb.append("\n").append(btn("<gray>[ 🔄 刷新 ]</gray>", "/uno menu", "刷新菜单"));
+        } else {
+            if (seated) {
+                put(inv, holder, 11, Material.OAK_DOOR, "<red><bold>退出游戏</bold></red>", List.of("退出本局并恢复背包；本局会结束"), "leave");
+                put(inv, holder, 15, Material.ENDER_EYE, "<yellow><bold>质疑 UNO</bold></yellow>", List.of("怀疑没喊 UNO 的玩家"), "doubt");
+            } else if (table.hasReplaceableBot()) {
+                put(inv, holder, 11, Material.PLAYER_HEAD, "<green>顶替机器人加入</green>", List.of("入座并接手机器人的手牌，立刻开始打牌"), "join");
+            }
+            if (admin) {
+                put(inv, holder, 17, Material.BOOK, "<yellow>规则设置</yellow>", List.of("查看和修改规则"), "rules");
+            }
         }
-        if (table.award != null) {
-            sb.append("\n<gray>本桌奖励：</gray><white>").append(Ui.itemName(table.award)).append("</white>");
-        }
-        player.sendMessage(Ui.mm(sb.toString()));
+        player.openInventory(inv);
     }
 
-    private String seatLine(UnoTable table, Seat seat) {
+    private List<String> seatLore(UnoTable table, Seat seat) {
+        List<String> lore = new ArrayList<>();
         CardPlayer cp = table.seats.get(seat);
-        if (cp == null) return "<dark_gray>" + seat.cn + "：空位</dark_gray>";
-        StringBuilder sb = new StringBuilder();
+        if (cp == null) {
+            lore.add("<dark_gray>空位</dark_gray>");
+            return lore;
+        }
         boolean current = table.game != null && table.game.getCurrentPlayer() != null
                 && table.game.getCurrentPlayer().uuid.equals(cp.uuid);
-        sb.append(current ? "<gold>▶ " : "<dark_gray> ").append("<yellow>").append(seat.cn).append("</yellow> <white>")
-                .append(cp.name).append("</white>");
-        if (cp.takeover) sb.append(" <green>[AI 托管]</green>");
-        else if (cp.isBot()) sb.append(" <green>[AI]</green>");
-        if (table.game != null) sb.append(" <gray>").append(cp.hand.size()).append(" 张</gray>");
-        if (cp.hasShoutedUno) sb.append(" <red><bold>UNO!</bold></red>");
-        return sb.toString();
+        lore.add("<yellow>" + seat.cn + "</yellow> <white>" + cp.name + "</white>" + (current ? " <gold>(当前回合)</gold>" : ""));
+        if (cp.takeover) lore.add("<green>AI 托管中</green>");
+        else if (cp.isBot()) lore.add("<green>机器人</green>");
+        if (table.game != null) lore.add("<gray>手牌 " + cp.hand.size() + " 张</gray>");
+        if (cp.hasShoutedUno) lore.add("<red><bold>已喊 UNO!</bold></red>");
+        return lore;
     }
 
     public static boolean canPlayNow(CardGame game, CardPlayer cp, Card card, TableRuleConfig rules, boolean myTurn) {
@@ -181,24 +239,52 @@ public class Menus {
         return true;
     }
 
+    // ------------------------------------------------------------------ rules
+
     public void openRulesMenu(Player player, UnoTable table) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>⚙ 规则设置</bold></gold> <dark_gray>#").append(table.shortId()).append("</dark_gray>\n");
+        Holder holder = new Holder(Kind.RULES, table.id, -1);
+        Inventory inv = create(holder, "规则设置 #" + table.shortId());
+        info(inv, 4, Material.BOOK, "<gold><bold>规则设置</bold></gold> <dark_gray>#" + table.shortId() + "</dark_gray>",
+                List.of("<gray>点击下面的染料切换规则</gray>"));
         for (int i = 0; i < 7; i++) {
             boolean on = table.rules.get(i);
-            sb.append("<gold>").append(i + 1).append(".</gold> ").append(TableRuleConfig.LABELS[i]).append(" — ")
-                    .append(on ? "<green>已开启</green>" : "<dark_gray>已关闭</dark_gray>")
-                    .append(" <click:run_command:'/uno rule ").append(i + 1).append("'><hover:show_text:'点击切换这条规则'><yellow>[ 切换 ]</yellow></hover></click>\n");
+            put(inv, holder, 10 + i, on ? Material.LIME_DYE : Material.GRAY_DYE,
+                    "<gold>" + (i + 1) + ". " + TableRuleConfig.LABELS[i] + "</gold>",
+                    List.of(on ? "<green>已开启</green>" : "<dark_gray>已关闭</dark_gray>", "<yellow>点击切换这条规则</yellow>"),
+                    "rule:" + i);
         }
-        if (table.rulesLocked) {
-            sb.append("<red>🔒 规则已锁定：解锁前只有管理员可以修改。</red>\n");
-        } else {
-            sb.append("<gray>点条目右侧〔切换〕修改；锁定后牌局中玩家无法再改规则。</gray>\n");
-        }
-        sb.append("\n").append(btn("<gold>[ 🔙 返回牌桌 ]</gold>", "/uno menu", "回到牌桌菜单"));
-        sb.append("  ").append(btn(table.rulesLocked ? "<green>[ 🔓 解锁规则 ]</green>" : "<red>[ 🔒 锁定规则 ]</red>", "/uno lock", "锁定或解锁规则（需要权限）"));
-        player.sendMessage(Ui.mm(sb.toString()));
+        put(inv, holder, 20, Material.IRON_BARS, table.rulesLocked ? "<green>解锁规则</green>" : "<red>锁定规则</red>",
+                List.of(table.rulesLocked ? "点击解锁规则" : "点击锁定规则"), "lock");
+        put(inv, holder, 22, Material.ARROW, "<gold>返回牌桌</gold>", List.of("回到牌桌菜单"), "back");
+        if (table.rulesLocked) info(inv, 8, Material.REDSTONE_TORCH, "<red>规则已锁定</red>", List.of("<red>解锁前只有管理员可以修改。</red>"));
+        player.openInventory(inv);
     }
+
+    private void toggleRule(Player p, UnoTable table, int idx) {
+        if (!p.hasPermission("uno.admin")) {
+            p.sendMessage(Ui.mm("<red>规则只有管理员可以修改。</red>"));
+            return;
+        }
+        if (idx < 0 || idx > 6) return;
+        table.rules = table.rules.withToggle(idx);
+        boolean on = table.rules.get(idx);
+        table.broadcastSeated(Ui.mm("<yellow>规则「" + TableRuleConfig.SHORT_LABELS[idx] + "」已" + (on ? "<green>开启</green>" : "<red>关闭</red>") + "。</yellow>"));
+        plugin.tables.save();
+        openRulesMenu(p, table);
+    }
+
+    private void toggleLock(Player p, UnoTable table) {
+        if (!p.hasPermission("uno.admin")) {
+            p.sendMessage(Ui.mm("<red>规则只有管理员可以修改。</red>"));
+            return;
+        }
+        table.rulesLocked = !table.rulesLocked;
+        table.broadcastSeated(Ui.mm("<yellow>" + (table.rulesLocked ? "规则已被锁定。" : "规则已解锁。") + "</yellow>"));
+        plugin.tables.save();
+        openRulesMenu(p, table);
+    }
+
+    // ------------------------------------------------------------------ color
 
     public void openColorMenu(Player player, UnoTable table, int cardIndex) {
         CardPlayer cp = table.playerOf(player.getUniqueId());
@@ -215,16 +301,22 @@ public class Menus {
             player.sendMessage(Ui.mm("<red>这张牌不需要选择颜色。</red>"));
             return;
         }
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🎨 选择转色后的颜色</bold></gold> <dark_gray>·</dark_gray> ").append(cardTag(card)).append("\n");
-        for (Card.Suit s : new Card.Suit[]{Card.Suit.RED, Card.Suit.YELLOW, Card.Suit.GREEN, Card.Suit.BLUE}) {
-            sb.append("<click:run_command:'/uno play ").append(cardIndex).append(" ").append(s.name().toLowerCase(Locale.ROOT))
-                    .append("'><hover:show_text:'把这张牌当作该颜色打出'><color:").append(s.hex()).append("><bold>[ ").append(s.cn)
-                    .append(" 色 ]</bold></color></hover></click> ");
+        Holder holder = new Holder(Kind.COLOR, table.id, cardIndex);
+        Inventory inv = create(holder, "选择转色后的颜色");
+        info(inv, 4, Material.PAPER, "<gold><bold>选择转色后的颜色</bold></gold>",
+                List.of("打出的牌：" + cardTag(card), "<gray>点击颜色后会立即打出这张牌</gray>"));
+        Card.Suit[] suits = {Card.Suit.RED, Card.Suit.YELLOW, Card.Suit.GREEN, Card.Suit.BLUE};
+        Material[] wool = {Material.RED_WOOL, Material.YELLOW_WOOL, Material.GREEN_WOOL, Material.BLUE_WOOL};
+        int[] slots = {10, 12, 14, 16};
+        for (int i = 0; i < suits.length; i++) {
+            Card.Suit s = suits[i];
+            put(inv, holder, slots[i], wool[i], "<color:" + s.hex() + "><bold>" + s.cn + "色</bold></color>",
+                    List.of("把这张牌当作该颜色打出"), "color:" + s.name());
         }
-        sb.append("\n<gray>点击颜色后会立即打出这张牌。</gray>");
-        player.sendMessage(Ui.mm(sb.toString()));
+        player.openInventory(inv);
     }
+
+    // ------------------------------------------------------------------ seven swap
 
     public void openSwapMenu(Player player, UnoTable table, int cardIndex) {
         CardPlayer cp = table.playerOf(player.getUniqueId());
@@ -237,24 +329,24 @@ public class Menus {
             player.sendMessage(Ui.mm("<red>手牌序号无效，请用快捷栏的「UNO 手牌」确认要打出的牌。</red>"));
             return;
         }
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🔁 选择要交换手牌的玩家</bold></gold> <dark_gray>·</dark_gray> 打出 ").append(cardTag(card)).append("\n");
+        Holder holder = new Holder(Kind.SWAP, table.id, cardIndex);
+        Inventory inv = create(holder, "选择交换手牌的玩家");
+        info(inv, 4, Material.PAPER, "<gold><bold>选择要交换手牌的玩家</bold></gold>",
+                List.of("打出的牌：" + cardTag(card), "<gray>点击后将立即打出这张 7，并与所选玩家交换手牌</gray>"));
+        int slot = 10;
         boolean any = false;
         for (Seat seat : Seat.values()) {
             CardPlayer other = table.seats.get(seat);
             if (other == null || other.uuid.equals(cp.uuid)) continue;
             any = true;
-            sb.append("<click:run_command:'/uno swap7 ").append(cardIndex).append(" ").append(seat.name())
-                    .append("'><hover:show_text:'与这名玩家交换手牌'><gold>[ ").append(seat.cn).append(" · ").append(other.name)
-                    .append("（").append(other.hand.size()).append(" 张） ]</gold></hover></click> ");
+            put(inv, holder, slot++, Material.PLAYER_HEAD, "<gold>" + seat.cn + " · " + other.name + "</gold>",
+                    List.of("<gray>手牌 " + other.hand.size() + " 张</gray>", "<yellow>点击与这名玩家交换手牌</yellow>"), "swap:" + seat.name());
         }
-        if (!any) {
-            sb.append("<red>没有可以交换手牌的其他玩家。</red>\n");
-        } else {
-            sb.append("\n<gray>点击后将立即打出这张 7，并与所选玩家交换手牌。</gray>");
-        }
-        player.sendMessage(Ui.mm(sb.toString()));
+        if (!any) info(inv, 13, Material.BARRIER, "<red>没有可以交换手牌的其他玩家。</red>", List.of());
+        player.openInventory(inv);
     }
+
+    // ------------------------------------------------------------------ doubt
 
     public void openDoubtMenu(Player player, UnoTable table) {
         CardGame game = table.game;
@@ -267,21 +359,157 @@ public class Menus {
             player.sendMessage(Ui.mm("<red>你不在该牌桌上。</red>"));
             return;
         }
-        StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>👀 质疑 UNO</bold></gold> <dark_gray>·</dark_gray> <gray>选择你怀疑没有喊 UNO 的玩家</gray>\n");
+        Holder holder = new Holder(Kind.DOUBT, table.id, -1);
+        Inventory inv = create(holder, "质疑 UNO");
+        info(inv, 4, Material.ENDER_EYE, "<gold><bold>质疑 UNO</bold></gold>",
+                List.of("<gray>选择你怀疑没有喊 UNO 的玩家</gray>", "<gray>质疑成功时，对方罚抽 2 张并记为已喊 UNO。</gray>"));
+        int slot = 10;
         boolean any = false;
         for (Seat seat : Seat.values()) {
             CardPlayer other = table.seats.get(seat);
             if (other == null || other.uuid.equals(cp.uuid)) continue;
             if (game.getCurrentPlayer() != null && game.getCurrentPlayer().uuid.equals(other.uuid)) continue;
             any = true;
-            sb.append("<click:run_command:'/uno doubt ").append(seat.name()).append("'><hover:show_text:'质疑这名玩家'><yellow>[ ")
-                    .append(seat.cn).append(" · ").append(other.name).append(" · ").append(other.hand.size()).append(" 张");
-            if (other.hand.size() == 1 && !other.hasShoutedUno) sb.append(" <red>← 只剩 1 张却没喊 UNO！</red>");
-            sb.append(" ]</yellow></hover></click>\n");
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>手牌 " + other.hand.size() + " 张</gray>");
+            if (other.hand.size() == 1 && !other.hasShoutedUno) lore.add("<red>只剩 1 张却没喊 UNO！</red>");
+            lore.add("<yellow>点击质疑这名玩家</yellow>");
+            put(inv, holder, slot++, Material.PLAYER_HEAD, "<yellow>" + seat.cn + " · " + other.name + "</yellow>", lore, "doubt:" + seat.name());
         }
-        if (!any) sb.append("<red>没有可以质疑的其他玩家。</red>\n");
-        sb.append("<gray>质疑成功（对方手牌只剩 1 张却没喊 UNO）时，对方罚抽 2 张并记为已喊 UNO。</gray>");
-        player.sendMessage(Ui.mm(sb.toString()));
+        if (!any) info(inv, 13, Material.BARRIER, "<red>没有可以质疑的其他玩家。</red>", List.of());
+        player.openInventory(inv);
+    }
+
+    // ------------------------------------------------------------------ vote
+
+    public void openVoteMenu(Player player, UnoTable table) {
+        if (table.game != null || table.startVoteDeadline <= 0) return;
+        if (table.seatOf(player.getUniqueId()) == null) return;
+        Holder holder = new Holder(Kind.VOTE, table.id, -1);
+        Inventory inv = create(holder, "UNO #" + table.shortId() + " 开局投票");
+        int humans = table.humanSeatCount();
+        int yes = table.voteYesCount();
+        int no = table.voteNoCount();
+        long sec = Math.max(1, (table.startVoteDeadline - System.currentTimeMillis() + 999) / 1000);
+        info(inv, 4, Material.PAPER, "<gold><bold>开局投票</bold></gold> <dark_gray>#" + table.shortId() + "</dark_gray>",
+                List.of("<gray>共 " + humans + " 名真人，过半同意即开局</gray>",
+                        "<green>同意 " + yes + "</green> <gray>·</gray> <red>拒绝 " + no + "</red>",
+                        "<yellow>剩余 " + sec + " 秒</yellow>",
+                        "<gray>只有入座的真人玩家可以投票</gray>"));
+        put(inv, holder, 11, Material.LIME_WOOL, "<green><bold>同意</bold></green>", List.of("同意现在开局"), "vote_yes");
+        put(inv, holder, 15, Material.RED_WOOL, "<red><bold>拒绝</bold></red>", List.of("拒绝现在开局"), "vote_no");
+        player.openInventory(inv);
+    }
+
+    /** Re-renders the vote inventory for every seated human that still has it open. */
+    public void refreshVoteMenus(UnoTable table) {
+        if (table.startVoteDeadline <= 0) return;
+        for (CardPlayer cp : table.seats.values()) {
+            if (cp.isBot()) continue;
+            Player p = Bukkit.getPlayer(cp.uuid);
+            if (p == null) continue;
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof Holder h
+                    && h.kind == Kind.VOTE && table.id.equals(h.tableId)) {
+                openVoteMenu(p, table);
+            }
+        }
+    }
+
+    /** Closes any open vote inventory of this table. */
+    public void closeVoteMenus(UnoTable table) {
+        for (CardPlayer cp : table.seats.values()) {
+            if (cp.isBot()) continue;
+            Player p = Bukkit.getPlayer(cp.uuid);
+            if (p == null) continue;
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof Holder h
+                    && h.kind == Kind.VOTE && table.id.equals(h.tableId)) {
+                p.closeInventory();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ click dispatch
+
+    public void handleClick(Player player, Holder holder, int rawSlot) {
+        if (rawSlot < 0 || rawSlot >= SIZE) return;
+        String action = holder.actions.get(rawSlot);
+        if (action == null) return;
+        UnoTable table = plugin.tables.get(holder.tableId);
+        if (table == null) {
+            player.closeInventory();
+            return;
+        }
+        switch (holder.kind) {
+            case TABLE -> {
+                switch (action) {
+                    case "start" -> {
+                        player.closeInventory();
+                        table.requestStart(player);
+                    }
+                    case "vote_yes" -> table.voteStart(player, true);
+                    case "vote_no" -> table.voteStart(player, false);
+                    case "join" -> {
+                        player.closeInventory();
+                        if (!table.join(player, null)) plugin.menus.openTableMenu(player, table);
+                    }
+                    case "leave" -> {
+                        player.closeInventory();
+                        plugin.commands.leaveFor(player);
+                    }
+                    case "doubt" -> plugin.menus.openDoubtMenu(player, table);
+                    case "bot" -> {
+                        if (table.game != null) {
+                            send(player, "<red>游戏进行中，不能添加机器人。</red>");
+                        } else {
+                            table.addBot(null, player);
+                        }
+                    }
+                    case "rules" -> plugin.menus.openRulesMenu(player, table);
+                    case "remove" -> {
+                        player.closeInventory();
+                        if (!table.owner.equals(player.getUniqueId()) && !player.hasPermission("uno.admin")) {
+                            send(player, "<red>只有房主或管理员可以拆除牌桌。</red>");
+                        } else {
+                            plugin.tables.removeTable(table);
+                            send(player, "<green>已拆除牌桌 " + table.shortId() + "。</green>");
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            }
+            case RULES -> {
+                if (action.startsWith("rule:")) toggleRule(player, table, Integer.parseInt(action.substring(5)));
+                else if (action.equals("lock")) toggleLock(player, table);
+                else if (action.equals("back")) openTableMenu(player, table);
+            }
+            case COLOR -> {
+                if (action.startsWith("color:")) {
+                    player.closeInventory();
+                    plugin.commands.playIndex(player, table, holder.cardIndex, Card.Suit.valueOf(action.substring(6)));
+                }
+            }
+            case SWAP -> {
+                if (action.startsWith("swap:")) {
+                    player.closeInventory();
+                    plugin.commands.swap7Menu(player, table, holder.cardIndex, Seat.valueOf(action.substring(5)));
+                }
+            }
+            case DOUBT -> {
+                if (action.startsWith("doubt:")) {
+                    player.closeInventory();
+                    CardPlayer target = table.seats.get(Seat.valueOf(action.substring(6)));
+                    if (target != null) plugin.commands.doubtFor(player, table, target);
+                }
+            }
+            case VOTE -> {
+                if (action.equals("vote_yes")) table.voteStart(player, true);
+                else if (action.equals("vote_no")) table.voteStart(player, false);
+            }
+        }
+    }
+
+    private static void send(Player p, String miniMessage) {
+        p.sendMessage(Ui.mm(miniMessage));
     }
 }

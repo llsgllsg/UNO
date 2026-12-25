@@ -21,7 +21,7 @@ public final class Ui {
     }
 
     public static Component mm(String miniMessage) {
-        return MM.deserialize(miniMessage);
+        return MM.deserialize(Lang.tr(miniMessage));
     }
 
     public static Component colored(String text, String hex) {
@@ -37,7 +37,7 @@ public final class Ui {
                 Card card = s.card;
                 String hex = card.displaySuit().hex();
                 String cardTag = "<color:" + hex + "><bold>" + card.displayName() + "</bold></color>";
-                if (s.flag) return "<gold>⚡ " + actor + " 抢出了</gold> " + cardTag;
+                if (s.flag) return "<gold>" + actor + " 抢出了</gold> " + cardTag;
                 return "<aqua>" + actor + "</aqua> 打出了 " + cardTag;
             }
             case DRAW -> {
@@ -47,20 +47,20 @@ public final class Ui {
                 return "<white>" + actor + "</white> <gray>过牌</gray>";
             }
             case SKIP -> {
-                return "<gold>⏭ 跳过了 <white>" + actor + "</white></gold>";
+                return "<gold>跳过了 <white>" + actor + "</white></gold>";
             }
             case REVERSE -> {
-                return "<gold>🔄 出牌方向反转为" + (s.flag ? "逆时针" : "顺时针") + "</gold>";
+                return "<gold>出牌方向反转为" + (s.flag ? "逆时针" : "顺时针") + "</gold>";
             }
             case HAND_SWAP -> {
-                return "<gold>🔁 " + actor + " 与 " + other + " 交换了手牌！</gold>";
+                return "<gold>" + actor + " 与 " + other + " 交换了手牌！</gold>";
             }
             case HAND_ROTATE -> {
-                return "<gold>🔁 所有玩家朝" + (s.flag ? "逆时针" : "顺时针") + "轮转手牌</gold>";
+                return "<gold>所有玩家朝" + (s.flag ? "逆时针" : "顺时针") + "轮转手牌</gold>";
             }
             case GAME_WON -> {
                 StringBuilder sb = new StringBuilder();
-                sb.append("<gold><bold>🏆 ").append(actor).append(" 胜利！</bold></gold>");
+                sb.append("<gold><bold>").append(actor).append(" 胜利！</bold></gold>");
                 if (s.sizes != null) {
                     for (Map.Entry<UUID, Integer> e : s.sizes.entrySet()) {
                         sb.append("\n  <gray>·</gray> <white>").append(table.nameOf(e.getKey()))
@@ -77,13 +77,13 @@ public final class Ui {
                 return "<red>" + s.text + "</red>";
             }
             case UNO_SHOUT -> {
-                return "<bold><red>📣 " + actor + "：UNO！</red></bold>";
+                return "<bold><red>" + actor + "：UNO！</red></bold>";
             }
             case UNO_SHOUT_PENALTY -> {
-                return "<red>📣 " + actor + " 喊 UNO 时手牌多于 1 张，罚抽 " + s.number + " 张！</red>";
+                return "<red>" + actor + " 喊 UNO 时手牌多于 1 张，罚抽 " + s.number + " 张！</red>";
             }
             case UNO_DOUBT -> {
-                return "<gold>👀 " + actor + " 怀疑 " + other + " 没喊 UNO —— 质疑成功！" + other + " 罚抽 "
+                return "<gold>" + actor + " 怀疑 " + other + " 没喊 UNO —— 质疑成功！" + other + " 罚抽 "
                         + s.number + " 张。</gold>";
             }
             default -> {

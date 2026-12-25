@@ -173,7 +173,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             p.sendMessage(Ui.mm("<red>这里放不下牌桌（与已有牌桌重叠）。</red>"));
             return;
         }
-        p.sendMessage(Ui.mm("<green>✅ 已创建牌桌 <gold>#" + table.shortId() + "</gold>。右键牌桌即可入座并打开菜单。</green>"));
+        p.sendMessage(Ui.mm("<green>已创建牌桌 <gold>#" + table.shortId() + "</gold>。右键牌桌即可入座并打开菜单。</green>"));
         table.join(p, null);
     }
 
@@ -197,7 +197,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Ui.mm("<gray>当前没有任何牌桌。使用 /uno create 创建一张。</gray>"));
             return;
         }
-        StringBuilder sb = new StringBuilder("<gold><bold>🃏 牌桌列表</bold></gold>（共 " + plugin.tables.count() + " 张）\n");
+        StringBuilder sb = new StringBuilder("<gold><bold>牌桌列表</bold></gold>（共 " + plugin.tables.count() + " 张）\n");
         for (UnoTable t : plugin.tables.all()) {
             sb.append("<yellow>#").append(t.shortId()).append("</yellow> <gray>").append(t.worldName).append(" ")
                     .append(t.x).append(", ").append(t.y).append(", ").append(t.z).append("</gray> <gray>·</gray> ")
@@ -214,7 +214,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             return;
         }
         StringBuilder sb = new StringBuilder();
-        sb.append("<gold><bold>🃏 牌桌 #").append(table.shortId()).append("</bold></gold>\n");
+        sb.append("<gold><bold>牌桌 #").append(table.shortId()).append("</bold></gold>\n");
         sb.append("<gray>位置：</gray>").append(table.worldName).append(" ").append(table.x).append(", ").append(table.y)
                 .append(", ").append(table.z).append(" <gray>·</gray> <gray>房主：</gray>")
                 .append(table.owner == null ? "无" : table.nameOf(table.owner)).append("\n");
@@ -225,7 +225,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
                 sb.append(table.rules.get(i) ? "<green>" : "<dark_gray>").append(TableRuleConfig.SHORT_LABELS[i])
                         .append(table.rules.get(i) ? "</green>" : "</dark_gray>");
             }
-            sb.append(table.rulesLocked ? " <gray>🔒已锁定</gray>" : "").append("\n");
+            sb.append(table.rulesLocked ? " <gray>已锁定</gray>" : "").append("\n");
         }
         for (Seat seat : Seat.values()) {
             CardPlayer cp = table.seats.get(seat);
@@ -395,7 +395,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             p.sendMessage(Ui.mm("<red>这里无法创建野外牌桌。</red>"));
             return;
         }
-        p.sendMessage(Ui.mm("<green>🌍 已在你面前摆起野外 UNO 牌桌 <gold>#" + t.shortId()
+        p.sendMessage(Ui.mm("<green>已在你面前摆起野外 UNO 牌桌 <gold>#" + t.shortId()
                 + "</gold>，正在全服广播邀请…</green>"));
         t.join(p, null);
     }
@@ -618,16 +618,43 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             p.sendMessage(Ui.mm("<red>这张牌不是 7，不能用来交换手牌。</red>"));
             return;
         }
-        CardPlayer target = table.seats.get(seat);
+        swap7Menu(p, table, index, seat);
+    }
+
+    /**
+     * Plays the 7 at {@code index} and swaps hands with the player sitting in {@code seat}.
+     * Used by the inventory swap picker, and by the /uno swap7 command.
+     */
+    public boolean swap7Menu(Player p, UnoTable table, int index, Seat seat) {
+        if (table == null || table.playerOf(p.getUniqueId()) == null) {
+            p.sendMessage(Ui.mm("<red>你不在任何牌桌上。</red>"));
+            return false;
+        }
+        CardPlayer cp = table.playerOf(p.getUniqueId());
+        if (table.game == null) {
+            p.sendMessage(Ui.mm("<red>游戏尚未开始。</red>"));
+            return false;
+        }
+        Card card = table.cardAtIndex(cp, index);
+        if (card == null) {
+            p.sendMessage(Ui.mm("<red>手牌序号无效：请用快捷栏的「UNO 手牌」物品确认要打出的牌。</red>"));
+            return false;
+        }
+        if (!(card.family == Card.Family.NUMBER && card.number == 7 && card.suit != Card.Suit.WILD)) {
+            p.sendMessage(Ui.mm("<red>这张牌不是 7，不能用来交换手牌。</red>"));
+            return false;
+        }
+        CardPlayer target = seat == null ? null : table.seats.get(seat);
         if (target == null) {
             p.sendMessage(Ui.mm("<red>该座位是空的，请选择另一名玩家。</red>"));
-            return;
+            return false;
         }
         if (target.uuid.equals(cp.uuid)) {
             p.sendMessage(Ui.mm("<red>不能和自己交换手牌。</red>"));
-            return;
+            return false;
         }
         performPlay(p, table, cp, card, null, target.uuid);
+        return true;
     }
 
     private void performPlay(Player p, UnoTable table, CardPlayer cp, Card card, Card.Suit color, java.util.UUID swapTarget) {
@@ -638,7 +665,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
         if (table.game != null) {
             if (table.game.isPlayerInGame(p.getUniqueId())) {
                 if (cp.hand.size() == 1 && !cp.hasShoutedUno) {
-                    p.sendMessage(Ui.mm("<yellow>⚠ 你只剩 1 张牌了！快用快捷栏的「喊 UNO」物品，否则可能被质疑罚抽 2 张。</yellow>"));
+                    p.sendMessage(Ui.mm("<yellow>你只剩 1 张牌了！快用快捷栏的「喊 UNO」物品，否则可能被质疑罚抽 2 张。</yellow>"));
                 }
             }
         }
@@ -712,6 +739,27 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
         table.handleReport(report, cp);
     }
 
+    /** Doubts {@code target} from the inventory doubt picker. */
+    public boolean doubtFor(Player p, UnoTable table, CardPlayer target) {
+        if (table == null || table.playerOf(p.getUniqueId()) == null) {
+            p.sendMessage(Ui.mm("<red>你不在任何牌桌上。</red>"));
+            return false;
+        }
+        CardPlayer cp = table.playerOf(p.getUniqueId());
+        CardGame game = table.game;
+        if (game == null) {
+            p.sendMessage(Ui.mm("<red>游戏尚未开始。</red>"));
+            return false;
+        }
+        if (target == null || !table.seats.containsValue(target)) {
+            p.sendMessage(Ui.mm("<red>请选择要质疑的玩家。</red>"));
+            return false;
+        }
+        ActionReport report = game.doubtUno(cp, target.uuid);
+        table.handleReport(report, cp);
+        return true;
+    }
+
     private void cmdRules(CommandSender sender, String[] args) {
         if (!sender.hasPermission("uno.admin")) {
             sender.sendMessage(Ui.mm("<red>规则只有管理员可以查看和修改。</red>"));
@@ -775,7 +823,7 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             return;
         }
         table.rulesLocked = !table.rulesLocked;
-        table.broadcastSeated(Ui.mm("<yellow>" + (table.rulesLocked ? "🔒 规则已被锁定。" : "🔓 规则已解锁。") + "</yellow>"));
+        table.broadcastSeated(Ui.mm("<yellow>" + (table.rulesLocked ? "规则已被锁定。" : "规则已解锁。") + "</yellow>"));
         plugin.tables.save();
         sender.sendMessage(Ui.mm("<green>牌桌 #" + table.shortId() + " 的规则" + (table.rulesLocked ? "已锁定" : "已解锁") + "。</green>"));
         if (sender instanceof Player p) plugin.menus.openRulesMenu(p, table);

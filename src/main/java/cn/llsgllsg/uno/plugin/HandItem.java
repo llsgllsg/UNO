@@ -96,18 +96,16 @@ public class HandItem {
         List<Component> lore = new ArrayList<>();
         if (card != null) {
             String playableText = playable
-                    ? "<green>✔ 现在可以出这张牌</green>"
-                    : "<red>✘ 现在不能出这张牌</red>";
-            name = MM.deserialize("<gold><bold>" + card.displayName() + "</bold></gold> <dark_gray>|</dark_gray> <white>手牌 " + total + " 张</white>");
+                    ? "<green>现在可以出这张牌</green>"
+                    : "<red>现在不能出这张牌</red>";
+            name = Ui.mm("<gold><bold>" + card.displayName() + "</bold></gold> <dark_gray>|</dark_gray> <white>手牌 " + total + " 张</white>");
             lore.add(grey("当前第 " + index + "/" + total + " 张 · " + playableText));
             lore.add(grey("<gray>左键 <white>切换下一张</white> · <gray>右键 <white>打出</white></gray>"));
-            lore.add(Component.text(tableTag, NamedTextColor.DARK_GRAY)
-                    .decoration(TextDecoration.ITALIC, false));
+            lore.add(Ui.mm("<dark_gray>" + tableTag + "</dark_gray>").decoration(TextDecoration.ITALIC, false));
         } else {
-            name = MM.deserialize("<gold><bold>UNO 手牌</bold></gold>");
+            name = Ui.mm("<gold><bold>UNO 手牌</bold></gold>");
             lore.add(grey("<gray>左键或右键 <white>打开牌桌菜单</white>，入座后开始游戏</gray>"));
-            lore.add(Component.text(tableTag, NamedTextColor.DARK_GRAY)
-                    .decoration(TextDecoration.ITALIC, false));
+            lore.add(Ui.mm("<dark_gray>" + tableTag + "</dark_gray>").decoration(TextDecoration.ITALIC, false));
         }
         meta.displayName(name.decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
@@ -127,11 +125,11 @@ public class HandItem {
     public ItemStack renderAction(UUID tableId, UUID bearer, Action action) {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(MM.deserialize(action.title).decoration(TextDecoration.ITALIC, false));
+        meta.displayName(Ui.mm(action.title).decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>();
         lore.add(grey(action.description));
         lore.add(grey("<gray>左键或右键 <white>使用</white></gray>"));
-        lore.add(Component.text("牌桌 #" + tableId.toString().substring(0, 4), NamedTextColor.DARK_GRAY)
+        lore.add(Ui.mm("<dark_gray>牌桌 #" + tableId.toString().substring(0, 4) + "</dark_gray>")
                 .decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -146,7 +144,7 @@ public class HandItem {
     }
 
     private static Component grey(String miniMessage) {
-        return MM.deserialize(miniMessage).decoration(TextDecoration.ITALIC, false);
+        return Ui.mm(miniMessage).decoration(TextDecoration.ITALIC, false);
     }
 
     public boolean isHandItem(ItemStack item) {

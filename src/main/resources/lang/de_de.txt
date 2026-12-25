@@ -1,0 +1,411 @@
+# UNO de_de phrase table: <Simplified Chinese key>\t<translation>. Auto-generated.
+\n<gray>──── 战报 ────</gray>	\n<gray>──── Kampfbericht ────</gray>
+\n<gray>倒计时中：右键牌桌或 /uno join 入座，真人会顶替机器人。</gray>	\n<gray>Der Countdown läuft: Klicken Sie mit der rechten Maustaste auf den Kartentisch oder /uno beitreten, um Platz zu nehmen, und eine echte Person wird den Roboter ersetzen. </gray>
+\n<gray>奖励：</gray>	\n<gray>Belohnung: </gray>
+\n<gray>等待玩家加入… 右键牌桌或 /uno join 入座</gray>	\n<gray>Warten auf den Beitritt von Spielern... Klicken Sie mit der rechten Maustaste auf den Tisch oder /uno beitreten, um Platz zu nehmen</gray>
+ <bold><red>快喊 UNO！</red></bold>	 <bold><red>Rufe UNO! </red></bold>
+ <gold>(当前回合)</gold>	 <gold>(aktuelle Runde)</gold>
+ <gray>· 已出</gray> <white>	 <gray>· Aus </gray> <white>
+ <gray>· 牌堆 	 <gray>· Kartenspiel
+ <gray>· 牌堆</gray> <white>	 <gray>· Kartenstapel</gray> <white>
+ <gray>· 真人加入可直接顶替机器人，快来抢座！</gray>	 <gray>· Echte Menschen können die Roboter direkt ersetzen, kommen Sie und nehmen Sie Platz! </gray>
+ <gray>· 空闲</gray>	 <gray>·Leerlauf</gray>
+ <gray>· 罚抽 	 <gray>· Unentschieden im Elfmeterschießen
+ <gray>· 规则已锁定</gray>	 <gray>· Regel gesperrt</gray>
+ <gray>· 轮到 	 <gray>· Drehen
+ <gray>·</gray> <gray>房主：</gray>	 <gray>·</gray> <gray>Hausbesitzer: </gray>
+ <gray>已锁定</gray>	 <gray>Gesperrt</gray>
+ <green>[AI 托管]</green>	 <green>[KI-Hosting]</green>
+ <red>· 罚抽 	 <red>· Unentschieden im Elfmeterschießen
+ · 空位</dark_gray>	· Leerstand</dark_gray>
+ 与 	 mit
+ 个机器人陪玩，<red><bold>60 秒</bold></red>后自动开局。</yellow>\n	 Spielen Sie mit einem Roboter und starten Sie automatisch nach <red><bold>60 Sekunden und </bold></red>. </yellow>\n
+ 交换了手牌！</gold>	 Hände ausgetauscht! </gold>
+ 加入了牌桌（	 Trat dem Tisch bei (
+ 发起。	 Initiieren.
+ 同意了开局。</gray>	 Einverstanden, zu beginnen. </gray>
+ 同意），牌局开始！</bold></green>	 Einverstanden), das Pokerspiel beginnt! </bold></green>
+ 名真人）。</yellow> <gray>30 秒内过半真人同意即开局，请在物品栏的投票界面中投票。</gray>	 echte Person). </yellow> <gray>Wenn mehr als die Hälfte der echten Personen innerhalb von 30 Sekunden zustimmt, beginnt das Spiel. Bitte stimmen Sie im Abstimmungsinterface im Inventar ab. </gray>
+ 名真人，过半同意即开局</gray>	 echte Spieler, mehr als die Hälfte stimmt zu und das Spiel beginnt</gray>
+ 喊 UNO 时手牌多于 1 张，罚抽 	 Wenn Sie UNO rufen, während Sie mehr als eine Karte auf der Hand haben, werden Sie mit dem Ziehen bestraft.
+ 已入座	 Schon sitzen
+ 开始匹配！</bold></gold> <yellow>	 Beginnen Sie mit dem Matching! </bold></gold> <yellow>
+ 开局投票	 Eröffnungsabstimmung
+ 开局投票</bold></gold> <yellow>	 Eröffnungsabstimmung</bold></gold> <yellow>
+ 张 · 	 Karten ·
+ 张</gray>	 Karten</gray>
+ 张</red>	 Karten</red>
+ 张</white>	Karten</white>
+ 张</white> 	 Karten</white>
+ 张。</gold>	 Karten. </gold>
+ 张！</red>	 Karten! </red>
+ 张）\n	 Karten)\n
+ 怀疑 	 Zweifel
+ 想开始游戏（共 	 Willst du das Spiel starten (total
+ 抢出了</gold> 	 </gold> geschnappt
+ 拒绝了开局。</gray>	 Die Öffnung wurde abgelehnt. </gray>
+ 掉线了，背包已恢复，由 AI 暂时接管其手牌；重新上线后可由本人继续。</yellow>	 Wenn Sie offline sind, wurde Ihr Rucksack wiederhergestellt und die KI übernimmt vorübergehend seine Hand; Sie können nach dem erneuten Herstellen der Verbindung selbstständig fortfahren. </yellow>
+ 没喊 UNO —— 质疑成功！	 Hat nicht UNO gerufen – erfolgreich befragt!
+ 的奖励。</green>	 Belohnungen. </green>
+ 的胜利奖励。</green>	 Siegbelohnung. </green>
+ 的规则	 Regeln
+ 离开了牌桌。</gray>	 Verließ den Kartentisch. </gray>
+ 秒	 Sekunden
+ 秒</yellow>	 Sekunden</yellow>
+ 秒后自动开局</green>	 Automatischer Start nach Sekunden</green>
+ 秒后自动开局</yellow> <gray>·</gray> <white>真人加入可顶替机器人</white>	Automatischer Start nach Sekunden</yellow> <gray>·</gray> <white>Eine echte Person kann den Roboter ersetzen</white>
+ 秒后自动开局</yellow></gray>	 Automatischer Start nach Sekunden</yellow></gray>
+ 罚抽 	 Elfmeter-Unentschieden
+ 胜利！</bold></gold>	 Sieg! </bold></gold>
+ 退出了游戏，本局结束。	 Das Spiel wurde beendet und das Spiel ist vorbei.
+ 重新上线，已恢复本人操作。</green>	 Gehen Sie wieder online und nehmen Sie meinen Betrieb wieder auf. </green>
+ 随手摆了一桌野外 UNO	 Für die Outdoor-UNO wurde locker ein Tisch gedeckt
+%/延迟	%/Verzögerung
+'><hover:show_text:'点击传送到这桌 UNO 并入座；真人会顶替一个机器人！'><aqua><bold>[ 点击传送并加入 ]</bold></aqua></hover></click>	'><hover:show_text:'点击传送到这桌 UNO 并入座；真人会顶替一个机器人！'><aqua><bold>[Zum Senden und Beitreten anklicken]</bold></aqua></hover></click>
+/4 人 <gray>·</gray> 	/4 Personen <gray>·</gray>
+/忘喊	/vergaß zu schreien
+0-轮转	0 - Drehung
+0-轮转：打出 0 后所有玩家轮转手牌	0-Rotation: Nachdem 0 gespielt wurde, drehen alle Spieler ihre Hände.
+7-换牌	7-Karten wechseln
+7-换牌：打出 7 后与一名玩家交换手牌	7-Swap: Nachdem Sie eine 7 gespielt haben, tauschen Sie die Hände mit einem Spieler
+</aqua> 打出了 	</aqua> getippt
+</bold></color> <dark_gray>|</dark_gray> <white>手牌 	</bold></color> <dark_gray>|</dark_gray> <white>Hand
+</bold></gold> <dark_gray>|</dark_gray> <white>手牌 	</bold></gold> <dark_gray>|</dark_gray> <white>Hand
+</gold>。</green>	</gold>. </green>
+</gold>。右键牌桌即可入座并打开菜单。</green>	</gold>. Klicken Sie mit der rechten Maustaste auf den Tisch, um Platz zu nehmen und das Menü zu öffnen. </green>
+</gold>，正在全服广播邀请…</green>	</gold>, Einladung an alle Server senden...</green>
+</green> <gray>·</gray> <red>拒绝 	</green> <gray>·</gray> <red>Abgelehnt
+</white> <gray>剩</gray> <yellow>	</white> <gray>Verlassen </gray> <yellow>
+</white> <gray>输入 /uno help 查看帮助。</gray>	</white> <gray>Geben Sie /uno help ein, um die Hilfe anzuzeigen. </gray>
+</white> <gray>过牌</gray>	</white> <gray>Prüfen</gray>
+</white> 张	</white> Karten
+</white> 抽了 <yellow>	</white> Geräuchert <yellow>
+</white> 设为牌桌 #	</white> Als Tabelle # festlegen
+</yellow> <gray>张</gray>	</yellow> <gray>Karten</gray>
+</yellow> 张牌	</yellow> Karten
+</yellow>：	</yellow>：
+<aqua><bold>摸牌</bold></aqua>	<aqua><bold>Karten ziehen</bold></aqua>
+<aqua>添加电脑</aqua>	<aqua>Computer hinzufügen</aqua>
+<aqua>野外牌桌：本局结束后自动收摊</aqua>	<aqua>Kartentisch im Freien: Schließt den Tisch automatisch nach der Runde </aqua>
+<dark_gray>已关闭</dark_gray>	<dark_gray>Geschlossen</dark_gray>
+<dark_gray>牌桌 #	<dark_gray>Kartentisch #
+<dark_gray>空位</dark_gray>	<dark_gray>freie Stelle</dark_gray>
+<dark_gray>空位</dark_gray>\n	<dark_gray>freie Stelle</dark_gray>\n
+<dark_gray>管理员视图</dark_gray>	<dark_gray>Administratoransicht</dark_gray>
+<gold><bold>UNO 帮助</bold></gold> <dark_gray>UNO 牌桌插件</dark_gray>\n	<gold><bold>UNO-Hilfe</bold></gold> <dark_gray>UNO-Tabellen-Plugin</dark_gray>\n
+<gold><bold>UNO 手牌</bold></gold>	<gold><bold>UNO-Hand</bold></gold>
+<gold><bold>UNO 牌桌 #	<gold><bold>UNO Tischnummer
+<gold><bold>UNO 牌桌</bold></gold> <dark_gray>#	<gold><bold>UNO-Tisch</bold></gold> <dark_gray>#
+<gold><bold>喊 UNO</bold></gold>	<gold><bold>Rufe UNO</bold></gold>
+<gold><bold>开局投票</bold></gold> <dark_gray>#	<gold><bold>Eröffnungsabstimmung</bold></gold> <dark_gray>#
+<gold><bold>牌桌 #	<gold><bold>Pokertisch #
+<gold><bold>牌桌列表</bold></gold>（共 	<gold><bold>Tabellenliste</bold></gold>(insgesamt
+<gold><bold>规则设置</bold></gold> <dark_gray>#	<gold><bold>Regeleinstellungen</bold></gold> <dark_gray>#
+<gold><bold>质疑 UNO</bold></gold>	<gold><bold>Frage UNO</bold></gold>
+<gold><bold>选择要交换手牌的玩家</bold></gold>	<gold><bold>Wähle den Spieler, der Karten tauschen soll</bold></gold>
+<gold><bold>选择转色后的颜色</bold></gold>	<gold><bold>Wählen Sie die Farbe nach der Farbübertragung aus</bold></gold>
+<gold><bold>野外 UNO 开局啦！</bold></gold> <yellow>	<gold><bold>Die wilde UNO beginnt! </bold></gold> <yellow>
+<gold>你获得了本桌奖励：</gold><white>	<gold>Sie haben die Belohnung für diesen Tisch erhalten: </gold><white>
+<gold>出牌方向反转为	<gold>Die Spielrichtung der Karten wird umgekehrt
+<gold>可抢出</gold>	<gold>können </gold> geschnappt werden
+<gold>常用命令</gold>\n	<gold>Allgemeine Befehle</gold>\n
+<gold>开始游戏</gold>\n	<gold>Starte das Spiel</gold>\n
+<gold>快捷物品</gold>\n	<gold>Schnellartikel</gold>\n
+<gold>所有玩家朝	<gold>Alle Spieler stehen sich gegenüber
+<gold>管理员命令</gold> <gray>（权限 uno.admin；规则只有管理员可以修改）</gray>\n	<gold>Administratorbefehle</gold> <gray> (Berechtigung uno.admin; Regeln können nur von Administratoren geändert werden)</gray>\n
+<gold>自动匹配 / 野外 UNO</gold>\n	<gold>Auto-Matching / Wild UNO</gold>\n
+<gold>跳过了 <white>	<gold>übersprungen <white>
+<gold>返回牌桌</gold>	<gold>Zurück zum Tisch</gold>
+<gray>UNO 物品不能丢弃。要离开牌局请用快捷栏里的「退出」物品。</gray>	<gray>UNO-Gegenstände können nicht weggeworfen werden. Um das Spiel zu verlassen, verwenden Sie den Punkt „Beenden“ in der Hotbar. </gray>
+<gray>位置：</gray>	<gray>Position: </gray>
+<gray>你已在这张牌桌入座（	<gray>Sie haben an diesem Tisch Platz genommen (
+<gray>你现在没有手牌。</gray>	<gray>Du hast derzeit keine Karten auf der Hand. </gray>
+<gray>你离牌桌太远，已自动离开座位。</gray>	<gray>Sie sind zu weit vom Kartentisch entfernt und haben automatisch Ihren Platz verlassen. </gray>
+<gray>共 	<gray>Gesamt
+<gray>只剩一张手牌时，按一下 <white>喊 UNO</white></gray>	<gray>Wenn Sie nur noch eine Karte auf der Hand haben, drücken Sie <white>, um „UNO</white></gray> zu rufen
+<gray>只有入座的真人玩家可以投票</gray>	<gray>Nur echte Spieler, die sitzen, können abstimmen</gray>
+<gray>右键牌桌方块即可入座，再右键一次打开物品栏菜单——普通玩家的菜单里只有一个「开始游戏」按钮：牌桌上只有你一个真人时，会自动补齐 3 个机器人直接开局；还有别的真人时不能直接开，需要大家在物品栏菜单里投票，过半同意才会开局。</gray>\n	<gray>Klicken Sie mit der rechten Maustaste auf das Kartentischfeld, um Platz zu nehmen, und klicken Sie dann erneut mit der rechten Maustaste, um das Inventarmenü zu öffnen. Für normale Spieler gibt es im Menü nur die Schaltfläche „Spiel starten“. Wenn Sie die einzige echte Person auf dem Kartentisch sind, werden automatisch 3 Roboter ausgefüllt, um das Spiel zu starten. Wenn es andere echte Menschen gibt, kann man nicht direkt anfangen. Jeder muss im Inventarmenü abstimmen und mehr als die Hälfte von ihnen stimmt dem Start des Spiels zu. </gray>\n
+<gray>多数子命令可以带牌桌编号前缀，例如 /uno play ab12 3；不带时自动使用你所在的牌桌。</gray>	<gray>Den meisten Unterbefehlen kann die Tabellennummer vorangestellt werden, zum Beispiel /uno play ab12 3; Wenn nicht, wird automatisch die Tabelle verwendet, auf der Sie sich befinden. </gray>
+<gray>左键 <white>切换下一张</white> · <gray>右键 <white>打出</white></gray>	<gray>Linksklick <white>Wechseln Sie zum nächsten Bild</white> · <gray>Rechtsklick <white>Geben Sie </white></gray> ein
+<gray>左键或右键 <white>使用</white></gray>	<gray>Links- oder Rechtsklick <white>Verwenden Sie </white></gray>
+<gray>左键或右键 <white>打开牌桌菜单</white>，入座后开始游戏</gray>	<gray>Links- oder Rechtsklick <white>Öffnen Sie das Tischmenü</white>, starten Sie das Spiel, nachdem Sie Platz genommen haben</gray>
+<gray>已恢复你进入牌局前备份的背包。</gray>	<gray>Der Rucksack, den Sie vor dem Betreten des Spiels gesichert haben, wurde wiederhergestellt. </gray>
+<gray>当前没有任何牌桌。使用 /uno create 创建一张。</gray>	<gray>Derzeit sind keine Tabellen vorhanden. Verwenden Sie /uno create, um eines zu erstellen. </gray>
+<gray>手牌 	<gray>Hand
+<gray>按一下 <white>摸牌</white>：摸一张牌，或承受罚抽</gray>	<gray>Klicken Sie auf <white>Eine Karte ziehen</white>: Ziehen Sie eine Karte oder erleiden Sie eine Strafe für das Ziehen</gray>
+<gray>按一下 <white>退出游戏</white>（进行中的牌局会因此结束）</gray>	<gray>Klicken Sie auf <white>Spiel beenden</white>(Das laufende Spiel wird beendet)</gray>
+<gray>方向：</gray>	<gray>Richtung: </gray>
+<gray>无</gray>	<gray>Keine</gray>
+<gray>有玩家离开了牌桌。</gray>	<gray>Ein Spieler hat den Tisch verlassen. </gray>
+<gray>机器人已自动离场。</gray>	<gray>Der Roboter hat die Site automatisch verlassen. </gray>
+<gray>游戏尚未开始。</gray>	<gray>Das Spiel hat noch nicht begonnen. </gray>
+<gray>游戏开始时，你的背包会被暂存并清空，换发 4 件 UNO 物品；牌局结束或主动退出时，你的背包会自动原样恢复。中途掉线会立刻恢复背包，并由 AI 接管你的手牌；重新上线后由你接着打。</gray>\n	<gray>Wenn das Spiel beginnt, wird Ihr Rucksack vorübergehend gespeichert und geleert und 4 UNO-Gegenstände werden ersetzt; Wenn das Spiel endet oder Sie das Spiel aktiv beenden, wird Ihr Rucksack automatisch in seinen ursprünglichen Zustand zurückversetzt. Wenn Ihre Verbindung auf halbem Weg unterbrochen wird, wird Ihr Rucksack sofort wiederhergestellt und die KI übernimmt Ihre Kartenhand; Sie werden weiterspielen, nachdem Sie wieder online sind. </gray>\n
+<gray>点击下面的染料切换规则</gray>	<gray>Klicken Sie auf die Farbwechselregel unten</gray>
+<gray>点击后将立即打出这张 7，并与所选玩家交换手牌</gray>	<gray>Nach dem Klicken wird diese 7 sofort gespielt und die Hand mit dem ausgewählten Spieler </gray> ausgetauscht
+<gray>点击颜色后会立即打出这张牌</gray>	<gray>Diese Karte wird sofort nach dem Klicken auf die Farbe</gray> ausgespielt
+<gray>牌堆：</gray><white>	<gray>Deck: </gray><white>
+<gray>牌局：</gray>等待开局	<gray>Spiel: </gray>Warten auf den Start
+<gray>牌局：</gray>顶牌 	<gray>Spiel: </gray>Oberste Karte
+<gray>离开座位</gray>	<gray>Platz verlassen</gray>
+<gray>第一位真人入座后，空位自动补满 3 个机器人，并向全服广播（点击可直接传送到牌桌并入座），<white>60 秒</white>后自动开局。用 <white>/uno wild</white> 可以在任意地点摆一桌野外 UNO，同样全服广播邀请，打完自动收摊。一局结束后机器人自动离场。</gray>\n	<gray>Nachdem die erste echte Person ihren Platz einnimmt, werden die leeren Plätze automatisch mit 3 Robotern aufgefüllt und an den gesamten Server gesendet (klicken Sie, um direkt zum Kartentisch zu gelangen und Platz zu nehmen). Das Spiel startet automatisch nach <white>60 Sekunden und </white>. Mit <white>/Uno Wild</white> können Sie an jedem Ort einen Tisch mit Wild UNO aufstellen. Die Einladung wird auch an den gesamten Server gesendet und der Stand wird nach dem Spiel automatisch geschlossen. Nach einer Runde verlässt der Roboter automatisch das Spielfeld. </gray>\n
+<gray>等待 	<gray>Warten
+<gray>等待开局</gray>	<gray>Warten auf den Start</gray>
+<gray>规则：</gray>	<gray>Regel: </gray>
+<gray>质疑成功时，对方罚抽 2 张并记为已喊 UNO。</gray>	<gray>Wenn die Herausforderung erfolgreich ist, zieht der Gegner 2 Karten als Strafe und zählt als UNO-Anruf. </gray>
+<gray>轮到：</gray><gold>	<gray>Drehen: </gray><gold>
+<gray>这里已经有一张牌桌了。</gray>	<gray>Hier gibt es bereits einen Kartentisch. </gray>
+<gray>选择你怀疑没有喊 UNO 的玩家</gray>	<gray>Wählen Sie den Spieler aus, von dem Sie vermuten, dass er nicht UNO</gray> gerufen hat
+<gray>顶牌：</gray>	<gray>Obere Karte: </gray>
+<green><bold>入座</bold></green>	<green><bold>Nehmen Sie Platz</bold></green>
+<green><bold>同意</bold></green>	<green><bold>Einverstanden</bold></green>
+<green><bold>开始游戏</bold></green>	<green><bold>Starte das Spiel</bold></green>
+<green><bold>投票通过（	<green><bold>Abstimmung bestanden (
+<green>AI 托管中</green>	<green>KI-Hosting</green>
+<green>匹配中，	<green>Passend,
+<green>可出</green>	<green>kann als </green> freigegeben werden
+<green>同意 	<green>Zustimmen
+<green>已传送到 UNO 牌桌 <gold>#	<green>An UNO-Tisch gesendet <gold>#
+<green>已创建牌桌 <gold>#	<green>Erstellte Tabelle <gold>#
+<green>已在你面前摆起野外 UNO 牌桌 <gold>#	<green>Der UNO-Kartentisch im Freien wurde vor Ihnen aufgebaut <gold>#
+<green>已开启</green>	<green>Geöffnet</green>
+<green>已把 <white>	<green>Bereits <white> eingelegt
+<green>已拆除牌桌 	<green>Der Kartentisch wurde demontiert
+<green>已添加电脑玩家到牌桌 #	<green>Ein Computerspieler wurde zum Tisch hinzugefügt #
+<green>已清除牌桌 #	<green>Gelöschte Tabelle #
+<green>已重置牌桌 #	<green>Tabelle zurücksetzen #
+<green>开启</green>	<green>Öffnen</green>
+<green>机器人</green>	<green>Roboter</green>
+<green>游戏进行中</green>	<green>Spiel läuft</green>
+<green>牌桌 #	<green>Kartentisch #
+<green>现在可以出这张牌</green>	<green>Diese Karte kann jetzt gespielt werden</green>
+<green>空闲</green>	<green>Leerlauf</green>
+<green>解锁规则</green>	<green>Freischaltregeln</green>
+<green>顶替机器人加入</green>	<green>Ersetzen Sie den Roboter und schließen Sie sich </green> an
+<red><bold>已喊 UNO!</bold></red>	<red><bold> rief UNO!</bold></red>
+<red><bold>拒绝</bold></red>	<red><bold>Abgelehnt</bold></red>
+<red><bold>退出</bold></red>	<red><bold>Beenden</bold></red>
+<red><bold>退出游戏</bold></red>	<red><bold>Beende das Spiel</bold></red>
+<red>UNO 物品不能放进其它容器。</red>	<red>UNO-Artikel können nicht in andere Behälter gelegt werden. </red>
+<red>不可出</red>	<red>Kein Ausgang</red>
+<red>不能和自己交换手牌。</red>	<red>Kann keine Handkarten mit dir selbst austauschen. </red>
+<red>你不在任何牌桌上。</red>	<red>Sie sitzen an keinem Pokertisch. </red>
+<red>你不在该牌桌上。</red>	<red>Sie sitzen nicht am Tisch. </red>
+<red>你不在该牌桌的任何座位上。</red>	<red>Sie sitzen an keinem Platz am Tisch. </red>
+<red>你正在另一张牌桌上游戏，不能加入新牌桌。</red>	<red>Sie spielen an einem anderen Tisch und können nicht an einem neuen Tisch teilnehmen. </red>
+<red>关闭</red>	<red>Schließen</red>
+<red>前方空间不足，无法放置牌桌。请面向一片空地。</red>	<red>Vorn ist nicht genügend Platz, um einen Kartentisch aufzustellen. Bitte stellen Sie sich einer Lichtung. </red>
+<red>只剩 1 张却没喊 UNO！</red>	<red>Nur 1 übrig, hat aber nicht UNO gerufen! </red>
+<red>只有入座的真人玩家可以投票。</red>	<red>Nur echte Spieler, die sitzen, können abstimmen. </red>
+<red>只有房主、管理员或入座的玩家可以设置奖励。</red>	<red>Nur der Gastgeber, Administrator oder sitzende Spieler können Belohnungen festlegen. </red>
+<red>只有房主或管理员可以拆除牌桌。</red>	<red>Nur der Hauseigentümer oder Hausmeister darf den Kartentisch entfernen. </red>
+<red>只有房主或管理员可以移除电脑玩家。</red>	<red>Nur der Besitzer oder Administrator kann Computerspieler entfernen. </red>
+<red>只有房主或管理员可以终止游戏。</red>	<red>Nur der Besitzer oder Administrator kann das Spiel beenden. </red>
+<red>只有房主或管理员可以重置牌桌。</red>	<red>Nur der Besitzer oder Administrator kann die Tabelle zurücksetzen. </red>
+<red>只有房主或管理员可以锁定/解锁规则。</red>	<red>Nur der Hausbesitzer oder Administrator kann Regeln sperren/entsperren. </red>
+<red>只有玩家可以在世界里创建牌桌。</red>	<red>Nur Spieler können Tische auf der Welt erstellen. </red>
+<red>只有管理员可以使用该命令。</red>	<red>Nur Administratoren können diesen Befehl verwenden. </red>
+<red>命令执行出错，请查看服务器日志。</red>	<red>Fehler bei der Befehlsausführung, bitte überprüfen Sie das Serverprotokoll. </red>
+<red>座位无效，请使用：北/东/南/西。</red>	<red>Sitzplätze sind nicht gültig, bitte verwenden Sie: Nord/Ost/Süd/West. </red>
+<red>当前没有进行中的游戏。</red>	<red>Derzeit sind keine Spiele im Gange. </red>
+<red>手牌序号必须是数字，例如 /uno play 1。</red>	<red>Die Handnummer muss eine Zahl sein, zum Beispiel /uno play 1. </red>
+<red>手牌序号无效，请用快捷栏的「UNO 手牌」确认要打出的牌。</red>	<red>Die Handnummer ist ungültig. Bitte verwenden Sie „UNO Hand“ in der Shortcut-Leiste, um die auszuspielende Karte zu bestätigen. </red>
+<red>手牌序号无效：请用快捷栏的「UNO 手牌」物品确认要打出的牌。</red>	<red>Die Handnummer ist ungültig: Bitte verwenden Sie den Eintrag „UNO-Hand“ in der Shortcut-Leiste, um die auszuspielende Karte zu bestätigen. </red>
+<red>拆除牌桌</red>	<red>Entfernen des Kartentisches</red>
+<red>控制台用法：/uno bot <牌桌编号> [名字]</red>	<red>Konsolennutzung:/uno bot <牌桌编号> [Name]</red>
+<red>未知子命令：</red><white>	<red>Unbekannter Unterbefehl: </red><white>
+<red>没有可以交换手牌的其他玩家。</red>	<red>Es gibt keine anderen Spieler, mit denen man Karten tauschen kann. </red>
+<red>没有可以质疑的其他玩家。</red>	<red>Es gibt keine anderen Spieler, die man befragen könnte. </red>
+<red>没有找到牌桌。</red>	<red>Kein Kartentisch gefunden. </red>
+<red>没有找到牌桌。用法：/uno bot [名字]</red>	<red>Kein Kartentisch gefunden. Verwendung:/uno bot [Name]</red>
+<red>没有找到牌桌。用法：/uno join [牌桌编号] [北|东|南|西]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno join [Tabellennummer] [Nord|Ost|Süd|West]</red>
+<red>没有找到牌桌。用法：/uno remove [牌桌编号]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno entferne [Tabellennummer]</red>
+<red>没有找到牌桌。用法：/uno removebot [牌桌编号] <北|东|南|西></red>	<red>Kein Kartentisch gefunden. Verwendung: /uno removebot [Tischnummer] <北|东|南|西></red>
+<red>没有找到牌桌。用法：/uno reset [牌桌编号]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno reset [Tabellennummer]</red>
+<red>没有找到牌桌。用法：/uno start [牌桌编号]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno start [Tischnummer]</red>
+<red>没有找到牌桌。用法：/uno stop [牌桌编号]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno stop [Tischnummer]</red>
+<red>没有找到牌桌。用法：/uno tp [牌桌编号]</red>	<red>Kein Kartentisch gefunden. Verwendung: /uno tp [Tischnummer]</red>
+<red>没有找到牌桌：请先入座（/uno join）、靠近一张牌桌，或用 /uno create 创建。</red>	<red>Kein Tisch gefunden: Bitte nehmen Sie zuerst Platz (/uno join), nähern Sie sich einem Tisch oder erstellen Sie einen mit /uno create. </red>
+<red>游戏中</red>	<red>Im Spiel</red>
+<red>游戏尚未开始。</red>	<red>Das Spiel hat noch nicht begonnen. </red>
+<red>游戏已经在进行中了。</red>	<red>Das Spiel läuft bereits. </red>
+<red>游戏进行中，不能添加机器人。</red>	<red>Roboter können nicht hinzugefügt werden, während das Spiel läuft. </red>
+<red>游戏进行中，不能离开座位。</red>	<red>Sie können Ihren Platz während des Spiels nicht verlassen. </red>
+<red>游戏进行中，不能移除机器人。</red>	<red>Der Roboter kann während des Spiels nicht entfernt werden. </red>
+<red>游戏进行中，暂时不能加入牌桌。</red>	<red>Das Spiel läuft und Sie können vorübergehend nicht am Tisch sitzen. </red>
+<red>牌桌周围没有安全的落脚点，无法传送。</red>	<red>Am Kartentisch gibt es keinen sicheren Aufenthaltsort und eine Teleportation ist nicht möglich. </red>
+<red>牌桌已满（4/4）。</red>	<red>Der Tisch ist voll (4/4). </red>
+<red>牌桌所在的世界未加载，无法传送。</red>	<red>Die Welt, in der sich der Kartentisch befindet, wurde nicht geladen und kann nicht übertragen werden. </red>
+<red>现在不能出这张牌</red>	<red>Diese Karte kann jetzt nicht gespielt werden</red>
+<red>用法：/uno play <手牌序号> [红|黄|绿|蓝]</red>	<red>Verwendung: /uno play <手牌序号> [rot|gelb|grün|blau]</red>
+<red>用法：/uno rule <1-7></red>	<red>Verwendung:/uno-Regel <1-7></red>
+<red>用法：/uno swap7 <手牌序号> <北|东|南|西></red>	<red>Verwendung: /uno swap7 <手牌序号> <北|东|南|西></red>
+<red>用法：/uno vote <yes|no></red>	<red>Verwendung:/uno vote <yes|no></red>
+<red>站得太近了，请后退一点再创建牌桌。</red>	<red>Du stehst zu nah. Bitte treten Sie etwas zurück und erstellen Sie erneut eine Tabelle. </red>
+<red>罚抽 	<red>Unentschieden im Elfmeterschießen
+<red>至少需要 2 名玩家才能开始游戏。</red>	<red>Um das Spiel zu starten, sind mindestens 2 Spieler erforderlich. </red>
+<red>规则只有管理员可以修改。</red>	<red>Regeln können nur von Administratoren geändert werden. </red>
+<red>规则只有管理员可以查看和修改。</red>	<red>Regeln können nur von Administratoren angezeigt und geändert werden. </red>
+<red>规则已锁定</red>	<red>Regel gesperrt</red>
+<red>规则序号必须是 1 到 7。</red>	<red>Die Regelnummer muss zwischen 1 und 7 liegen. </red>
+<red>解锁前只有管理员可以修改。</red>	<red>Nur Administratoren können es vor dem Entsperren ändern. </red>
+<red>该命令只能由玩家执行。</red>	<red>Dieser Befehl kann nur von Spielern ausgeführt werden. </red>
+<red>该座位上是玩家，不是机器人。</red>	<red>Dieser Sitz ist ein Spieler, kein Roboter. </red>
+<red>该座位是空的。</red>	<red>Der Sitz ist leer. </red>
+<red>该座位是空的，请选择另一名玩家。</red>	<red>Der Platz ist leer, bitte wählen Sie einen anderen Spieler. </red>
+<red>请先入座再开始游戏。</red>	<red>Bitte nehmen Sie Platz, bevor Sie mit dem Spiel beginnen. </red>
+<red>请把 UNO 手牌物品拿在主手再切换。</red>	<red>Bitte legen Sie UNO-Handgegenstände in Ihre Haupthand, bevor Sie wechseln. </red>
+<red>请把要作为奖励的物品拿在主手，再执行 /uno award。</red>	<red>Bitte halten Sie den zu belohnenden Gegenstand in Ihrer Haupthand, bevor Sie /uno award ausführen. </red>
+<red>请指定座位：北 / 东 / 南 / 西。用法：/uno removebot <座位></red>	<red>Bitte geben Sie Ihren Sitzplatz an: Nord/Ost/Süd/West. Verwendung: /uno removebot <座位></red>
+<red>请选择要质疑的玩家。</red>	<red>Bitte wählen Sie den Spieler aus, den Sie befragen möchten. </red>
+<red>这个 UNO 物品已失效（牌桌或座位不存在），已自动移除。</red>	<red>Dieser UNO-Artikel ist ungültig (der Tisch oder die Sitzplätze existieren nicht) und wurde automatisch entfernt. </red>
+<red>这张牌不是 7，不能用来交换手牌。</red>	<red>Diese Karte ist keine 7 und kann nicht zum Tauschen von Handkarten verwendet werden. </red>
+<red>这张牌不需要选择颜色。</red>	<red>Diese Karte erfordert keine Farbauswahl. </red>
+<red>这是 UNO 的牌桌，不能直接破坏。请使用 <white>/uno remove</white> 拆除。</red>	<red>Dies ist der Kartentisch der UNO und kann nicht direkt zerstört werden. Zum Entfernen verwenden Sie bitte <white>/uno remove</white>. </red>
+<red>这里放不下牌桌（与已有牌桌重叠）。</red>	<red>Hier ist kein Platz für einen Kartentisch (er überschneidet sich mit einem vorhandenen Kartentisch). </red>
+<red>这里无法创建野外牌桌。</red>	<red>Eine Wild-Tabelle kann hier nicht erstellt werden. </red>
+<red>锁定规则</red>	<red>Sperrregel</red>
+<red>附近没有牌桌。</red>	<red>Es gibt keine Kartentische in der Nähe. </red>
+<red>附近没有牌桌。使用 /uno create 创建一张。</red>	<red>Es gibt keine Kartentische in der Nähe. Verwenden Sie /uno create, um eines zu erstellen. </red>
+<red>颜色无效，请使用：红 / 黄 / 绿 / 蓝（或 red / yellow / green / blue）。</red>	<red>Die Farbe ist ungültig, bitte verwenden Sie: Rot / Gelb / Grün / Blau (oder Rot / Gelb / Grün / Blau). </red>
+<white>/uno bot [名字]</white>、<white>/uno removebot &lt;座位&gt;</white>、<white>/uno remove</white>、<white>/uno award [clear]</white>\n	<white>/uno Bot [Name]</white>, <white>/uno Removebot <Sitz></white>, <white>/uno Remove</white>, <white>/uno Award [clear]</white>\n
+<white>/uno create</white> <dark_gray>—</dark_gray> 在面前放一张固定牌桌\n	<white>/uno create</white> <dark_gray>—</dark_gray> Stellen Sie einen festen Kartentisch vor sich auf\n
+<white>/uno doubt [座位]</white> <dark_gray>—</dark_gray> 质疑没喊 UNO 的玩家\n	<white>/kein Zweifel [Platz]</white> <dark_gray>—</dark_gray> Befragen Sie Spieler, die nicht „UNO“ gerufen haben
+<white>/uno info</white> <dark_gray>—</dark_gray> 查看牌桌信息\n	<white>/Uno-Info</white> <dark_gray>—</dark_gray> Informationen zum Kartentisch anzeigen\n
+<white>/uno join [北|东|南|西]</white> <dark_gray>—</dark_gray> 入座\n	<white>/uno beitreten [Nord|Ost|Süd|West]</white> <dark_gray>—</dark_gray> Nehmen Sie Platz\n
+<white>/uno leave</white> <dark_gray>—</dark_gray> 离座 / 退出游戏\n	<white>/uno verlassen</white> <dark_gray>—</dark_gray> Verlassen Sie Ihren Platz/Verlassen Sie das Spiel\n
+<white>/uno list</white> <dark_gray>—</dark_gray> 列出全部牌桌\n	<white>/uno list</white> <dark_gray>—</dark_gray> Alle Tabellen auflisten\n
+<white>/uno menu</white> <dark_gray>—</dark_gray> 打开牌桌菜单 / 开始游戏\n	<white>/uno-Menü</white> <dark_gray>—</dark_gray> Öffne das Tischmenü / starte das Spiel\n
+<white>/uno play &lt;序号&gt; [红|黄|绿|蓝]</white> <dark_gray>—</dark_gray> 打出第 N 张手牌\n	<white>/uno spielen <Seriennummer> [rot|gelb|grün|blau]</white> <dark_gray>—</dark_gray> Spielen Sie die N-te Karte auf der Hand\n
+<white>/uno rules</white>、<white>/uno rule &lt;1-7&gt;</white>、<white>/uno lock</white> <dark_gray>—</dark_gray> 规则设置\n	<white>/Uno-Regeln</white>, <white>/Uno-Regel <1-7></white>, <white>/Uno-Sperre</white> <dark_gray>—</dark_gray> Regeleinstellungen\n
+<white>/uno start|stop|reset</white> <dark_gray>—</dark_gray> 开始 / 终止 / 重置牌局\n	<white>/uno start|stop|reset</white> <dark_gray>—</dark_gray> Starten/Stoppen/Zurücksetzen des Spiels\n
+<white>/uno tp [牌桌编号]</white> <dark_gray>—</dark_gray> 传送到牌桌旁边并直接入座\n	<white>/uno tp [Tischnummer]</white> <dark_gray>—</dark_gray> Teleportiere dich zum Tisch und setze dich direkt\n
+<white>/uno vote &lt;yes|no&gt;</white> <dark_gray>—</dark_gray> 同意 / 拒绝对局开局投票\n	<white>/Uno-Abstimmung <Ja|Nein></white> <dark_gray>—</dark_gray> Zustimmung/Ablehnen der Eröffnungsabstimmung des Spiels\n
+<white>/uno wild</white> <dark_gray>—</dark_gray> 随地开一桌野外 UNO（不用牌桌，全服邀请，打完自动收摊）\n	<white>/Uno-Wild</white> <dark_gray>—</dark_gray> Eröffnen Sie irgendwo einen Wild-UNO-Tisch (kein Kartentisch erforderlich, alle Server sind eingeladen und der Stand wird nach dem Spielen automatisch geschlossen)\n
+<white>UNO 手牌</white> <dark_gray>—</dark_gray> 显示当前选中的牌面；<white>左键</white> 切到下一张，<white>右键</white> 打出；动作栏上方并排显示你的整手牌（金色边框为当前选中）\n	<white>UNO-Hand</white> <dark_gray>–</dark_gray> zeigt die aktuell ausgewählte Karte an; <white>Linksklick </white>, um zur nächsten Karte zu wechseln, <white>Rechtsklick </white> zum Ausspielen; Ihre gesamte Kartenhand wird nebeneinander über der Aktionsleiste angezeigt (der goldene Rand ist derzeit ausgewählt)\n
+<white>喊 UNO</white> <dark_gray>—</dark_gray> 手牌只剩 1 张时喊出 UNO\n	<white>Rufe „UNO“</white> <dark_gray>—</dark_gray> Wenn nur noch 1 Karte auf der Hand ist, rufe „UNO\n“.
+<white>摸牌</white> <dark_gray>—</dark_gray> 摸一张牌 / 过牌 / 承受罚抽\n	<white>Ziehe eine Karte</white> <dark_gray>—</dark_gray> Ziehe eine Karte/prüfe/erleide eine Strafe beim Ziehen\n
+<white>退出</white> <dark_gray>—</dark_gray> 退出游戏并恢复背包（若牌局进行中，本局会结束）\n	<white>Beenden</white> <dark_gray>—</dark_gray> Beenden Sie das Spiel und stellen Sie den Rucksack wieder her (wenn das Spiel läuft, wird das Spiel beendet)\n
+<yellow><bold>质疑 UNO</bold></yellow>	<yellow><bold>Frage UNO</bold></yellow>
+<yellow>你只剩 1 张牌了！快用快捷栏的「喊 UNO」物品，否则可能被质疑罚抽 2 张。</yellow>	<yellow>Du hast nur noch 1 Karte übrig! Benutzen Sie schnell den Eintrag „Shout UNO“ in der Shortcut-Leiste, andernfalls werden Sie möglicherweise befragt und müssen mit einer Geldstrafe von 2 Karten belegt werden. </yellow>
+<yellow>剩余 	<yellow>Verbleibend
+<yellow>已经开始投票了，请在物品栏的投票界面里选择「同意」或「拒绝」。</yellow>	<yellow>Die Abstimmung hat begonnen. Bitte wählen Sie in der Abstimmungsoberfläche im Inventar „Zustimmen“ oder „Ablehnen“ aus. </yellow>
+<yellow>开局投票未通过，牌局继续等待。可以稍后再点「开始游戏」发起投票。</yellow>	<yellow>Die Eröffnungsabstimmung wurde nicht bestanden und das Spiel wartet weiter. Sie können später auf „Spiel starten“ klicken, um eine Abstimmung zu starten. </yellow>
+<yellow>当前没有进行中的开局投票。</yellow>	<yellow>Derzeit laufen keine Eröffnungsabstimmungen. </yellow>
+<yellow>点击与这名玩家交换手牌</yellow>	<yellow>Klicken Sie, um mit diesem Spieler die Hand zu tauschen</yellow>
+<yellow>点击切换这条规则</yellow>	<yellow>Klicken Sie, um diese Regel zu wechseln</yellow>
+<yellow>点击质疑这名玩家</yellow>	<yellow>Klicken Sie, um diesen Spieler zu befragen</yellow>
+<yellow>规则「	<yellow>Regel
+<yellow>规则设置</yellow>	<yellow>Regeleinstellungen</yellow>
+AI 无法继续行动，游戏已结束。	Die KI kann ihre Aktion nicht fortsetzen und das Spiel ist vorbei.
+UNO 牌桌 #	UNO-Tisch #
+、	,
+。</green>	. </green>
+。</yellow>	. </yellow>
+」已	Schon
+不能怀疑当前回合的玩家。	Der Spieler der aktuellen Runde kann nicht angezweifelt werden.
+不能怀疑自己。	Zweifle nicht an dir.
+不自动开局	Kein automatischer Start
+不赢	nicht gewinnen
+东	Osten
+你不在此对局中。	Du bist nicht in diesem Matchup.
+你必须先摸牌。	Sie müssen zuerst die Karten ziehen.
+入座并接手机器人的手牌，立刻开始打牌	Nehmen Sie Platz, übernehmen Sie die Hand des Roboters und beginnen Sie sofort mit dem Kartenspielen
+加入这张牌桌	Treten Sie diesem Tisch bei
+北	Norden
+南	Süden
+反转	umgekehrt
+叠加抽牌	Stapelkarten ziehen
+叠加抽牌：可用 +2 / +4 继续叠加	Stapelkartenziehen: +2 / +4 kann zum weiteren Stapeln verwendet werden
+同意现在开局	Stimmen Sie zu, jetzt zu beginnen
+喊 UNO	schrei UNO
+回到牌桌菜单	Zurück zum Tischmenü
+宝石	Juwel
+对方已经喊过 UNO 了。	Die andere Partei hat bereits UNO gerufen.
+对方手牌多于 1 张，不能怀疑。	Es besteht kein Zweifel, dass der Gegner mehr als eine Karte auf der Hand hat.
+已解锁	Entsperrt
+已锁定	gesperrt
+开始游戏	Spiel starten
+开局投票剩余 	Noch Eröffnungsabstimmung
+当前第 	Aktuelle Nr.
+怀疑没喊 UNO 的玩家	Misstrauisch gegenüber Spielern, die nicht „UNO“ gerufen haben
+打出的牌：	Gespielte Karten:
+把这张牌当作该颜色打出	Spiele diese Karte so, als ob sie diese Farbe hätte
+抢出	schnapp dich raus
+抢出：同牌抢先打出（不按顺序）	Schnappen Sie sich: Spielen Sie zuerst dieselbe Karte (nicht in der richtigen Reihenfolge)
+抽牌后必出	Muss nach dem Ziehen einer Karte gespielt werden
+抽牌后必须出牌（如果刚摸到的牌可出）	Die Karte muss nach dem Ziehen der Karte gespielt werden (sofern die gerade gezogene Karte gespielt werden kann).
+拆除这张牌桌	Zerlegen Sie diesen Kartentisch
+拒绝现在开局	Weigere dich, jetzt anzufangen
+按照规则，你只能打出刚抽到的牌。	Gemäß den Regeln darfst du nur die Karte spielen, die du gerade gezogen hast.
+按照规则，你必须打出刚抽到的牌。	Gemäß den Regeln müssen Sie die Karte spielen, die Sie gerade gezogen haben.
+按照规则，只有在手中没有与当前颜色相同的牌时，才可以打出这张牌。	Gemäß den Regeln kann diese Karte nur gespielt werden, wenn Sie keine Karte derselben Farbe wie die aktuelle auf Ihrer Hand haben.
+按照规则，打出 7 时必须选择交换手牌的对象。	Gemäß den Regeln müssen Sie beim Ausspielen einer 7 die Person auswählen, mit der Sie Karten austauschen möchten.
+摸到能出为止	Berühren Sie, bis Sie herauskommen können
+摸到能出为止（摸牌直到摸到可出的牌）	Berühren Sie, bis Sie ausspielen können (berühren Sie Karten, bis Sie eine Karte berühren, die ausgespielt werden kann)
+摸牌	Karten ziehen
+无	Keine
+有玩家	Es gibt Spieler
+机器人	Roboter
+查看和修改规则	Regeln anzeigen und ändern
+正常	normal
+添加一个 AI 对手	Füge einen KI-Gegner hinzu
+游戏已被管理员终止。	Das Spiel wurde vom Administrator beendet.
+游戏开始！由 	Das Spiel beginnt! von
+点击解锁规则	Klicken Sie hier, um die Regeln freizuschalten
+点击锁定规则	Klicken Sie, um Regeln zu sperren
+牌堆已耗尽，游戏结束。	Der Stapel ist aufgebraucht und das Spiel ist vorbei.
+牌桌 #	Kartentisch #
+牌桌上只有你一个真人时：自动补齐 3 个机器人直接开局	Wenn Sie die einzige echte Person am Pokertisch sind: Vervollständigen Sie automatisch 3 Roboter und starten Sie das Spiel direkt
+牌桌已重置。	Die Tabelle wurde zurückgesetzt.
+玩家	Spieler
+现在必须打出可叠加的抽牌，或者摸牌。	Jetzt müssen Sie stapelbare Nachziehkarten oder Nachziehkarten ausspielen.
+现在还没轮到你。	Du bist noch nicht an der Reihe.
+电脑	Computer
+红	rot
+红 7	rot 7
+红石	roter Stein
+绿	grün
+自动开局	Automatischer Start
+至少需要 2 名玩家才能开始游戏。	Um das Spiel zu starten, sind mindestens 2 Spieler erforderlich.
+色</bold></color>	Farbe</bold></color>
+蓝	blau
+蓝 跳过	blauer Sprung
+行动：喊 UNO	Aktion: „UNO“ rufen
+行动：摸牌	Aktion: Karte ziehen
+行动：退出	Aktion: Beenden
+西	Westen
+规则已被锁定。	Die Regel ist gesperrt.
+规则已解锁。	Regeln freigeschaltet.
+规则设置 #	Regeleinstellungen #
+请选择转换后的颜色。	Bitte wählen Sie eine konvertierte Farbe aus.
+质疑 UNO	Frage UNO
+跳过	überspringen
+转色	Farbwechsel
+转色 +4	Farbübertragung +4
+转色 +4 自由使用（不受「无其他可出牌」限制）	Farbrotation +4 kann frei verwendet werden (unterliegt nicht der Einschränkung „keine anderen Karten können gespielt werden“)
+转色 +4→	Farbübertragung +4→
+转色+4自由使用	Farbübertragung +4 kostenlos nutzbar
+转色→	Farbwechsel→
+转色→红	Farbwechsel→rot
+轮转手牌</gold>	Handkarten weitergeben</gold>
+边的座位已经被占用了。</red>	Die Seitensitze sind bereits besetzt. </red>
+还有其他真人时：发起开局投票	Wenn es andere echte Menschen gibt: Initiieren Sie eine Eröffnungsabstimmung
+这张牌不在你的手牌中。	Diese Karte ist nicht in deiner Hand.
+这张牌不能回应上张牌。	Diese Karte kann nicht auf die vorherige Karte reagieren.
+这里还没有开始游戏。	Das Spiel hat hier noch nicht begonnen.
+退出本局并恢复背包；本局会结束	Verlasse das Spiel und stelle den Rucksack wieder her. das Spiel wird enden
+退出本桌	Verlassen Sie diese Tabelle
+逆时针	Gegen den Uhrzeigersinn
+选择交换手牌的玩家	Spieler, die sich dafür entscheiden, die Hände zu tauschen
+选择转色后的颜色	Wählen Sie die Farbe nach der Farbübertragung aus
+钻石	Diamant
+顺时针	im Uhrzeigersinn
+黄	Gelb
+黄金	Gold
+）。</gray>	). </gray>
+）。</green>	). </green>
+），顶替了机器人 	) und ersetzt den Roboter
+，	,
+，#	, #
+：UNO！</red></bold>	: UNO! </red></bold>
+？	?

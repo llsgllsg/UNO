@@ -1,0 +1,15 @@
+# UNO 插件配置 / UNO plugin configuration
+
+# 界面与提示语言 / UI language:
+#   zh_cn (简体中文), en_us (English), fr_fr (Français), de_de (Deutsch), ja_jp (日本語), es_es (Español)
+language: zh_cn
+
+# 自动合并资源包到 ItemsAdder / CraftEngine 材质目录。
+# When enabled, UNO copies its resource pack assets into a sibling ItemsAdder or
+# CraftEngine plugin folder so their own generated resource pack includes UNO's textures:
+#   plugins/ItemsAdder/contents/uno/resourcepack/assets/...
+#   plugins/CraftEngine/resources/uno/resourcepack/assets/...  (+ pack.yml)
+# The folders are auto-detected on startup; nothing is copied when the option is false.
+# 默认关闭 / disabled by default.
+auto-merge-resource-pack:
+  enabled: false
