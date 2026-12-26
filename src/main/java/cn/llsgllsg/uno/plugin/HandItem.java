@@ -115,9 +115,7 @@ public class HandItem {
         pdc.set(bearerKey, PersistentDataType.STRING, bearer.toString());
         pdc.set(indexKey, PersistentDataType.INTEGER, index);
         item.setItemMeta(meta);
-        item.setData(io.papermc.paper.datacomponent.DataComponentTypes.CUSTOM_MODEL_DATA,
-                io.papermc.paper.datacomponent.item.CustomModelData.customModelData()
-                        .addFloat(card != null ? card.modelId() : MODEL).build());
+        CardModels.applyModel(item, card != null ? card.modelId() : MODEL);
         return item;
     }
 
@@ -137,9 +135,7 @@ public class HandItem {
         pdc.set(bearerKey, PersistentDataType.STRING, bearer.toString());
         pdc.set(actionKey, PersistentDataType.STRING, action.name());
         item.setItemMeta(meta);
-        item.setData(io.papermc.paper.datacomponent.DataComponentTypes.CUSTOM_MODEL_DATA,
-                io.papermc.paper.datacomponent.item.CustomModelData.customModelData()
-                        .addFloat(action.modelId).build());
+        CardModels.applyModel(item, action.modelId);
         return item;
     }
 

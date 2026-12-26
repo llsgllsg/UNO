@@ -39,6 +39,56 @@ SUITS = {
 PETAL = [(211, 47, 47), (222, 158, 0), (46, 143, 59), (42, 111, 214)]
 WHITE = (255, 255, 255, 248)
 
+# Language order is shared with the plugin (Lang.CODES): the item model / font of language
+# index L lives in the custom-model-data block L*100 .. L*100+58, and bitmap font cards_<lang>.
+LANGS = ["zh_cn", "en_us", "fr_fr", "de_de", "ja_jp", "es_es"]
+
+L10N = {
+    "zh_cn": {
+        "suits": {"red": "红", "yellow": "黄", "green": "绿", "blue": "蓝", "wild": "转色"},
+        "corners": {"skip": "跳", "reverse": "反", "wild": "转"},
+        "captions": {"skip": "跳过下一位", "reverse": "反转顺序", "draw2": "下一位抽两张",
+                     "wild": "自选颜色", "wild_draw4": "下一位抽四张"},
+        "actions": {"draw": "摸牌", "shout": "喊 UNO", "leave": "退出"},
+    },
+    "en_us": {
+        "suits": {"red": "Red", "yellow": "Yellow", "green": "Green", "blue": "Blue", "wild": "Wild"},
+        "corners": {"skip": "Skip", "reverse": "Rev.", "wild": "Wild"},
+        "captions": {"skip": "Skip next", "reverse": "Reverse order", "draw2": "Next draws 2",
+                     "wild": "Pick a color", "wild_draw4": "Next draws 4"},
+        "actions": {"draw": "Draw", "shout": "Shout UNO", "leave": "Leave"},
+    },
+    "fr_fr": {
+        "suits": {"red": "Rouge", "yellow": "Jaune", "green": "Vert", "blue": "Bleu", "wild": "Joker"},
+        "corners": {"skip": "Passe", "reverse": "Sens inv.", "wild": "Joker"},
+        "captions": {"skip": "Passe le suivant", "reverse": "Sens inversé", "draw2": "Suivant pioche 2",
+                     "wild": "Choisis une couleur", "wild_draw4": "Suivant pioche 4"},
+        "actions": {"draw": "Piocher", "shout": "Crier UNO", "leave": "Quitter"},
+    },
+    "de_de": {
+        "suits": {"red": "Rot", "yellow": "Gelb", "green": "Grün", "blue": "Blau", "wild": "Farbwahl"},
+        "corners": {"skip": "Aus", "reverse": "Rev.", "wild": "Wild"},
+        "captions": {"skip": "Nächster setzt aus", "reverse": "Richtung umkehren",
+                     "draw2": "Nächster zieht 2", "wild": "Farbe wählen", "wild_draw4": "Nächster zieht 4"},
+        "actions": {"draw": "Ziehen", "shout": "UNO rufen", "leave": "Verlassen"},
+    },
+    "ja_jp": {
+        "suits": {"red": "赤", "yellow": "黄", "green": "緑", "blue": "青", "wild": "ワイルド"},
+        "corners": {"skip": "スキップ", "reverse": "逆転", "wild": "ワイルド"},
+        "captions": {"skip": "次の人をスキップ", "reverse": "順番を逆転", "draw2": "次の人が2枚引く",
+                     "wild": "色を選択", "wild_draw4": "次の人が4枚引く"},
+        "actions": {"draw": "ドロー", "shout": "UNO と叫ぶ", "leave": "退出"},
+    },
+    "es_es": {
+        "suits": {"red": "Rojo", "yellow": "Amarillo", "green": "Verde", "blue": "Azul", "wild": "Comodín"},
+        "corners": {"skip": "Salta", "reverse": "Invierte", "wild": "Comodín"},
+        "captions": {"skip": "Salta al siguiente", "reverse": "Invierte el sentido",
+                     "draw2": "El siguiente roba 2", "wild": "Elige un color",
+                     "wild_draw4": "El siguiente roba 4"},
+        "actions": {"draw": "Robar", "shout": "Gritar UNO", "leave": "Salir"},
+    },
+}
+
 
 def fnt(path, size):
     return ImageFont.truetype(path, size)
@@ -60,20 +110,18 @@ def rounded_mask(img, radius):
 def gradient_overlay(img, top_alpha=26, bottom_alpha=88, radius=26 * SS):
     w, h = img.size
     grad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    px = grad.load()
+    gd = ImageDraw.Draw(grad)
     for y in range(h):
         t = y / max(1, h - 1)
         a = int(bottom_alpha * t)
-        for x in range(w):
-            px[x, y] = (0, 0, 0, a)
+        gd.line([(0, y), (w, y)], fill=(0, 0, 0, a))
     # lighten the top slightly
     hl = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    hp = hl.load()
+    hd = ImageDraw.Draw(hl)
     for y in range(int(h * 0.42)):
         t = 1.0 - y / (h * 0.42)
         a = int(top_alpha * t)
-        for x in range(w):
-            hp[x, y] = (255, 255, 255, a)
+        hd.line([(0, y), (w, y)], fill=(255, 255, 255, a))
     out = Image.alpha_composite(img, grad)
     out = Image.alpha_composite(out, hl)
     out.putalpha(img.getchannel("A"))
@@ -152,35 +200,57 @@ def draw_petals(base, cx, cy, scale, with_center=True):
         dd.ellipse([center_x - r2, center_y - r2, center_x + r2, center_y + r2], fill=(255, 255, 255, 255))
 
 
-def make_card(suit, kind, number=None):
-    """suit in red/yellow/green/blue/wild; kind in number/skip/reverse/draw2/wild/wild_draw4"""
+_CARD_BASE_CACHE = {}
+
+
+def card_base(suit):
+    """Blank suit-coloured face (rounded bg + gradient + frame + panel), cached per suit."""
+    cached = _CARD_BASE_CACHE.get(suit)
+    if cached is not None:
+        return cached.copy()
     s = SS
     info = SUITS[suit]
-    bg = info["bg"]
     ink = info["ink"] + (248,) if len(info["ink"]) == 3 else info["ink"]
-
     img = Image.new("RGBA", (W * s, H * s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, W * s - 1, H * s - 1], radius=26 * s, fill=bg + (255,))
+    d.rounded_rectangle([0, 0, W * s - 1, H * s - 1], radius=26 * s, fill=info["bg"] + (255,))
     img = gradient_overlay(img)
     d = ImageDraw.Draw(img)
-
-    # inner frame
     d.rounded_rectangle([11 * s, 11 * s, (W - 11) * s, (H - 11) * s], radius=19 * s,
                         outline=ink, width=int(4.2 * s))
-    # faint inner panel
     panel = Image.new("RGBA", img.size, (0, 0, 0, 0))
     pd = ImageDraw.Draw(panel)
     pd.rounded_rectangle([22 * s, 22 * s, (W - 22) * s, (H - 22) * s], radius=12 * s,
                          fill=(255, 255, 255, 26))
     img = Image.alpha_composite(img, panel)
+    _CARD_BASE_CACHE[suit] = img
+    return img.copy()
+
+
+def fit_font(text, path, base_size, max_width):
+    """Largest font <= base_size whose rendered width fits max_width (pixel sizes)."""
+    size = base_size
+    while size > 8:
+        f = fnt(path, size)
+        if f.getlength(text) <= max_width:
+            return f
+        size -= 2
+    return fnt(path, 8)
+
+
+def make_card(suit, kind, number=None, lang="zh_cn"):
+    """suit in red/yellow/green/blue/wild; kind in number/skip/reverse/draw2/wild/wild_draw4"""
+    s = SS
+    info = SUITS[suit]
+    loc = L10N[lang]
+    ink = info["ink"] + (248,) if len(info["ink"]) == 3 else info["ink"]
+
+    img = card_base(suit)
     d = ImageDraw.Draw(img)
 
-    # --- header: suit name (Chinese) top-centre -------------------------------
-    head_font = fnt(MS_YH_BOLD, 30 * s)
-    head = info["cn"]
-    if suit != "wild" and kind in ("skip", "reverse", "draw2"):
-        head = info["cn"]
+    # --- header: suit name top-centre (in the pack language) --------------------
+    head = loc["suits"][suit]
+    head_font = fit_font(head, MS_YH_BOLD, 30 * s, 196 * s)
     ctext(d, W * s / 2, 46 * s, head, head_font, ink, shadow=(info["ink"] != (43, 29, 0)),
           shadow_off=2 * s)
 
@@ -188,25 +258,28 @@ def make_card(suit, kind, number=None):
     if kind == "number":
         corner = str(number)
     elif kind == "skip":
-        corner = "跳"
+        corner = loc["corners"]["skip"]
     elif kind == "reverse":
-        corner = "反"
+        corner = loc["corners"]["reverse"]
     elif kind == "draw2":
         corner = "+2"
     elif kind == "wild_draw4":
         corner = "+4"
     else:
-        corner = "转" if suit == "wild" else info["cn"]
-    corner_font = fnt(MS_YH_BOLD if not corner.startswith("+") and not corner.isdigit() else ARIAL_BLACK,
-                      30 * s if len(corner) <= 1 else 25 * s)
+        corner = loc["corners"]["wild"] if suit == "wild" else loc["suits"][suit]
+    corner_path = MS_YH_BOLD if not corner.startswith("+") and not corner.isdigit() else ARIAL_BLACK
+    corner_font = fit_font(corner, corner_path, 30 * s, 66 * s)
     d.text((27 * s, 76 * s), corner, font=corner_font, fill=ink, anchor="lm")
     # bottom-right rotated 180
-    cw, ch = 80 * s, 50 * s
+    ch = 50 * s
+    cw = max(80 * s, int(corner_font.getlength(corner)) + 4 * s)
     timg = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     td = ImageDraw.Draw(timg)
-    td.text((cw / 2, ch / 2), corner, font=corner_font, fill=ink, anchor="mm")
+    # Drawn left-aligned; after the 180° rotation the text ends exactly at (W-27)*s, mirrored
+    # to the top-left index which starts at 27*s.  (Multi-letter corners must not be clipped.)
+    td.text((0, ch / 2), corner, font=corner_font, fill=ink, anchor="lm")
     timg = timg.rotate(180)
-    img.alpha_composite(timg, (int((W - 27) * s - cw / 2), int((H - 78) * s - ch / 2)))
+    img.alpha_composite(timg, (int((W - 27) * s - cw), int((H - 78) * s - ch / 2)))
     d = ImageDraw.Draw(img)
 
     # --- main glyph ---------------------------------------------------------------
@@ -237,19 +310,9 @@ def make_card(suit, kind, number=None):
         ctext(d, cx + 2 * s, cy + 44 * s, "+4", f_big, ink, shadow=True, shadow_off=3 * s)
 
     # --- footer caption -------------------------------------------------------------
-    caption = ""
-    if kind == "skip":
-        caption = "跳过下一位"
-    elif kind == "reverse":
-        caption = "反转顺序"
-    elif kind == "draw2":
-        caption = "下一位抽两张"
-    elif kind == "wild":
-        caption = "自选颜色"
-    elif kind == "wild_draw4":
-        caption = "下一位抽四张"
+    caption = loc["captions"].get(kind, "")
     if caption:
-        cap_font = fnt(MS_YH_BOLD, 24 * s)
+        cap_font = fit_font(caption, MS_YH_BOLD, 24 * s, 200 * s)
         cap_fill = ink if info["ink"] == (43, 29, 0) else (255, 255, 255, 235)
         ctext(d, cx, (H - 62) * s, caption, cap_font, cap_fill, shadow=False)
 
@@ -363,7 +426,7 @@ def write_json(path, data, ensure_ascii=False):
 ACTION_ICONS = [("action_draw", "draw"), ("action_shout", "shout"), ("action_leave", "leave")]
 
 
-def make_action_icon(kind):
+def make_action_icon(kind, lang="zh_cn"):
     """128x128 button icon used by the one-click action items (draw / shout UNO / leave)."""
     s = 4
     n = 128 * s
@@ -398,8 +461,9 @@ def make_action_icon(kind):
         d.rounded_rectangle([22 * s, 14 * s, 106 * s, 74 * s], radius=16 * s, outline=ink, width=6 * s)
         d.line([42 * s, 28 * s, 86 * s, 60 * s], fill=ink, width=8 * s)
         d.line([86 * s, 28 * s, 42 * s, 60 * s], fill=ink, width=8 * s)
-    label = {"draw": "摸牌", "shout": "喊 UNO", "leave": "退出"}[kind]
-    ctext(d, 64 * s, 101 * s, label, fnt(MS_YH_BOLD, 23 * s), ink, shadow=False)
+    label = L10N[lang]["actions"][kind]
+    label_font = fit_font(label, MS_YH_BOLD, 23 * s, 110 * s)
+    ctext(d, 64 * s, 101 * s, label, label_font, ink, shadow=False)
     return img.resize((128, 128), Image.LANCZOS)
 
 
@@ -445,9 +509,12 @@ def _small_face(img, selected):
     return small
 
 
-def write_card_font(faces, pack_dir):
-    """Bitmap font atlas with 4 bands (rows) of 54 normal + 54 selected glyphs, plus spacers."""
-    tex_dir = os.path.join(pack_dir, "assets", "llsgllsg", "textures", "font")
+def write_card_font(faces, pack_dir, lang="zh_cn"):
+    """Bitmap font atlas with 4 bands (rows) of 54 normal + 54 selected glyphs, plus spacers.
+
+    One font per language: llsgllsg:cards_<lang> (textures in font/<lang>/cards*.png).
+    """
+    tex_dir = os.path.join(pack_dir, "assets", "llsgllsg", "textures", "font", lang)
     os.makedirs(tex_dir, exist_ok=True)
     font_dir = os.path.join(pack_dir, "assets", "llsgllsg", "font")
     os.makedirs(font_dir, exist_ok=True)
@@ -469,7 +536,7 @@ def write_card_font(faces, pack_dir):
         ]
         providers.append({
             "type": "bitmap",
-            "file": "llsgllsg:font/" + names[band],
+            "file": "llsgllsg:font/" + lang + "/" + names[band],
             "height": h,
             "ascent": h,
             "chars": rows,
@@ -480,8 +547,66 @@ def write_card_font(faces, pack_dir):
     for d in range(0, 13):
         advances[chr(SPACE_LEAD_BASE + d)] = FONT_ADVANCE * 0.5 * d
     providers.append({"type": "space", "advances": advances})
-    write_json(os.path.join(font_dir, "cards.json"), {"providers": providers}, ensure_ascii=True)
+    write_json(os.path.join(font_dir, "cards_" + lang + ".json"), {"providers": providers}, ensure_ascii=True)
     return providers
+
+
+# Resource pack format of the versions this pack supports (major, minor).
+PACK_FORMATS = {
+    "1.21.4": (46, 0),
+    "1.21.5": (55, 0),
+    "1.21.6": (63, 0),
+    "1.21.7": (64, 0),
+    "1.21.8": (64, 0),
+    "1.21.9": (69, 0),
+    "1.21.10": (69, 0),
+    "1.21.11": (75, 0),
+    "26.1": (84, 0),
+    "26.2": (88, 0),
+    "26.3": (97, 1),
+}
+
+
+def write_pack_mcmeta(mc="auto"):
+    """Write pack.mcmeta readable by every supported client (1.21.4 .. 26.3).
+
+    1.21.4 - 1.21.8 read pack_format + supported_formats; 1.21.9+ read min_format /
+    max_format ([major, minor] arrays).  Older clients ignore the unknown keys and newer
+    ones prefer min_format/max_format, so both styles are written.  The item model and
+    bitmap font layout used by this pack is identical across the whole range.
+    """
+    if mc in PACK_FORMATS:
+        major, minor = PACK_FORMATS[mc]
+        legacy = major
+        supported = {"min_inclusive": major, "max_inclusive": major}
+        lo, hi = [major, minor], [major, minor]
+    else:
+        legacy = 46
+        supported = {"min_inclusive": 46, "max_inclusive": 97}
+        lo, hi = [46, 0], [97, 1]
+    write_json(os.path.join(PACK_DIR, "pack.mcmeta"), {
+        "pack": {
+            "pack_format": legacy,
+            "supported_formats": supported,
+            "min_format": lo,
+            "max_format": hi,
+            "description": "UNO card models & textures (custom resource pack)"
+        }
+    })
+
+
+def face_specs():
+    specs = []
+    for suit in ("red", "yellow", "green", "blue"):
+        for n in range(10):
+            specs.append((f"{suit}_{n}", suit, "number", n))
+        specs.append((f"{suit}_skip", suit, "skip", None))
+        specs.append((f"{suit}_reverse", suit, "reverse", None))
+        specs.append((f"{suit}_draw2", suit, "draw2", None))
+    specs.append(("wild", "wild", "wild", None))
+    specs.append(("wild_draw4", "wild", "wild_draw4", None))
+    assert len(specs) == 54
+    return specs
 
 
 def build():
@@ -489,27 +614,16 @@ def build():
         shutil.rmtree(PACK_DIR)
     os.makedirs(DIST_DIR, exist_ok=True)
 
-    faces = []  # (name, image)
-    for suit in ("red", "yellow", "green", "blue"):
-        for n in range(10):
-            faces.append((f"{suit}_{n}", make_card(suit, "number", n)))
-        faces.append((f"{suit}_skip", make_card(suit, "skip")))
-        faces.append((f"{suit}_reverse", make_card(suit, "reverse")))
-        faces.append((f"{suit}_draw2", make_card(suit, "draw2")))
-    faces.append(("wild", make_card("wild", "wild")))
-    faces.append(("wild_draw4", make_card("wild", "wild_draw4")))
-    assert len(faces) == 54
-
-    tex_dir = os.path.join(PACK_DIR, "assets", "llsgllsg", "textures", "item", "card")
-    mod_dir = os.path.join(PACK_DIR, "assets", "llsgllsg", "models", "item", "card")
-    os.makedirs(tex_dir, exist_ok=True)
-    os.makedirs(mod_dir, exist_ok=True)
-
-    for name, img in faces:
-        img.save(os.path.join(tex_dir, name + ".png"), optimize=True)
+    a_root = os.path.join(PACK_DIR, "assets", "llsgllsg")
+    tex_root = os.path.join(a_root, "textures", "item", "card")
+    mod_root = os.path.join(a_root, "models", "item", "card")
+    hand_tex_dir = os.path.join(a_root, "textures", "item")
+    item_model_dir = os.path.join(a_root, "models", "item")
+    for d_ in (tex_root, mod_root, hand_tex_dir, item_model_dir):
+        os.makedirs(d_, exist_ok=True)
 
     back = make_back()
-    back.save(os.path.join(tex_dir, "back.png"), optimize=True)
+    back.save(os.path.join(tex_root, "back.png"), optimize=True)
 
     # edge texture: a tiny light vertical gradient strip used for the 1px card edges
     edge = Image.new("RGBA", (16, 16), (228, 220, 210, 255))
@@ -517,52 +631,58 @@ def build():
     for y in range(16):
         v = 238 - y * 2
         ed.line([0, y, 15, y], fill=(v, v - 6, v - 14, 255))
-    hand_tex_dir = os.path.join(PACK_DIR, "assets", "llsgllsg", "textures", "item")
-    os.makedirs(hand_tex_dir, exist_ok=True)
     edge.save(os.path.join(hand_tex_dir, "card_edge.png"), optimize=True)
     make_hand_icon().save(os.path.join(hand_tex_dir, "hand_icon.png"), optimize=True)
-    for icon_name, kind in ACTION_ICONS:
-        make_action_icon(kind).save(os.path.join(hand_tex_dir, icon_name + ".png"), optimize=True)
-    write_card_font(faces, PACK_DIR)
 
-    # shared card model + per-face child models
+    # shared card model (the per-language faces only change the "tex" texture)
     base = dict(CARD_BASE)
     base["textures"] = {"particle": "llsgllsg:item/card/back", "edge": "llsgllsg:item/card_edge"}
-    for el in base["elements"]:
-        # the edge UVs used "#edge" already
-        pass
-    write_json(os.path.join(PACK_DIR, "assets", "llsgllsg", "models", "item", "card_base.json"), base)
-
-    model_order = []
-    for name, _ in faces:
-        write_json(os.path.join(mod_dir, name + ".json"), {
-            "parent": "llsgllsg:item/card_base",
-            "textures": {"tex": "llsgllsg:item/card/" + name}
-        })
-        model_order.append(("llsgllsg:item/card/" + name, name))
-    write_json(os.path.join(mod_dir, "back.json"), {
-        "parent": "llsgllsg:item/card_base",
-        "textures": {"tex": "llsgllsg:item/card/back"}
-    })
-    model_order.append(("llsgllsg:item/card/back", "back"))
-
-    write_json(os.path.join(PACK_DIR, "assets", "llsgllsg", "models", "item", "hand_icon.json"), {
+    write_json(os.path.join(item_model_dir, "card_base.json"), base)
+    write_json(os.path.join(item_model_dir, "hand_icon.json"), {
         "parent": "minecraft:item/generated",
         "textures": {"layer0": "llsgllsg:item/hand_icon"}
     })
-    model_order.append(("llsgllsg:item/hand_icon", "hand_icon"))
-    for icon_name, _ in ACTION_ICONS:
-        write_json(os.path.join(PACK_DIR, "assets", "llsgllsg", "models", "item", icon_name + ".json"), {
-            "parent": "minecraft:item/generated",
-            "textures": {"layer0": "llsgllsg:item/" + icon_name}
-        })
-        model_order.append(("llsgllsg:item/" + icon_name, icon_name))
+    write_json(os.path.join(mod_root, "back.json"), {
+        "parent": "llsgllsg:item/card_base",
+        "textures": {"tex": "llsgllsg:item/card/back"}
+    })
 
-    # paper.json range dispatch: thresholds 1..(54 faces + back + hand icon + 3 action icons = 59)
+    specs = face_specs()
     entries = []
-    for i, (model, _) in enumerate(model_order, start=1):
-        entries.append({"threshold": i, "model": {"type": "model", "model": model}})
-    assert len(entries) == 59
+    preview_faces = None
+    for li, lang in enumerate(LANGS):
+        lang_tex_dir = os.path.join(tex_root, lang)
+        lang_mod_dir = os.path.join(mod_root, lang)
+        os.makedirs(lang_tex_dir, exist_ok=True)
+        os.makedirs(lang_mod_dir, exist_ok=True)
+        faces = []
+        for name, suit, kind, number in specs:
+            img = make_card(suit, kind, number, lang)
+            img.save(os.path.join(lang_tex_dir, name + ".png"), optimize=True)
+            faces.append((name, img))
+            write_json(os.path.join(lang_mod_dir, name + ".json"), {
+                "parent": "llsgllsg:item/card_base",
+                "textures": {"tex": "llsgllsg:item/card/" + lang + "/" + name}
+            })
+        if preview_faces is None:
+            preview_faces = faces
+        write_card_font(faces, PACK_DIR, lang)
+        for icon_name, kind in ACTION_ICONS:
+            make_action_icon(kind, lang).save(os.path.join(hand_tex_dir, icon_name + "_" + lang + ".png"), optimize=True)
+            write_json(os.path.join(item_model_dir, icon_name + "_" + lang + ".json"), {
+                "parent": "minecraft:item/generated",
+                "textures": {"layer0": "llsgllsg:item/" + icon_name + "_" + lang}
+            })
+        # 59 models per language: 54 faces, back (shared), hand icon (shared), 3 action items
+        models = ["llsgllsg:item/card/" + lang + "/" + name for name, _, _, _ in specs]
+        models.append("llsgllsg:item/card/back")
+        models.append("llsgllsg:item/hand_icon")
+        models.extend("llsgllsg:item/" + icon_name + "_" + lang for icon_name, _ in ACTION_ICONS)
+        assert len(models) == 59
+        for i, model in enumerate(models, start=1):
+            entries.append({"threshold": li * 100 + i, "model": {"type": "model", "model": model}})
+        print("language:", lang, "done")
+
     write_json(os.path.join(PACK_DIR, "assets", "minecraft", "items", "paper.json"), {
         "model": {
             "type": "range_dispatch",
@@ -573,22 +693,9 @@ def build():
     })
 
     # 1.21.9+ uses a [major, minor] format range instead of the legacy pack_format.
-    # The item-model / custom_model_data layout used here is identical on 26.2 ([88, 0])
-    # and 26.3 ([97, 1]), so declare the whole supported span.
+    # The full version range (1.21.4 .. 26.3) is declared in pack.mcmeta (see write_pack_mcmeta).
     mc = next((a for a in sys.argv[1:] if not a.startswith("--")), "auto").lower()
-    if mc.startswith("26.2"):
-        lo, hi = [88, 0], [88, 0]
-    elif mc.startswith("26.3"):
-        lo, hi = [97, 1], [97, 1]
-    else:
-        lo, hi = [88, 0], [97, 1]
-    write_json(os.path.join(PACK_DIR, "pack.mcmeta"), {
-        "pack": {
-            "min_format": lo,
-            "max_format": hi,
-            "description": "UNO card models & textures (custom resource pack)"
-        }
-    })
+    write_pack_mcmeta(mc)
 
     # ------------------------------------------------------------------ zip
     zpath = os.path.join(DIST_DIR, "UNO-ResourcePack.zip")
@@ -603,18 +710,32 @@ def build():
 
     # ------------------------------------------------------------- preview
     cols = 11
-    rows = (len(faces) + 2 + cols - 1) // cols
+    rows = (len(preview_faces) + 2 + cols - 1) // cols
     cell_w, cell_h = 134, 190
     pad = 14
     sheet = Image.new("RGBA", (cols * cell_w + pad, rows * cell_h + pad), (36, 40, 48, 255))
-    for i, (name, img) in enumerate(faces + [("back", back)]):
+    for i, (name, img) in enumerate(preview_faces + [("back", back)]):
         r_, c_ = divmod(i, cols)
         th = img.resize((110, 150), Image.LANCZOS)
         sheet.alpha_composite(th, (pad + c_ * cell_w + (cell_w - 110) // 2,
                                     pad + r_ * cell_h + (cell_h - 150) // 2))
     sheet.convert("RGB").save(os.path.join(DIST_DIR, "pack-preview.png"), optimize=True)
+    for lang in LANGS:
+        tex = os.path.join(tex_root, lang)
+        if not os.path.isdir(tex):
+            continue
+        sample = ["red_0", "red_5", "red_9", "red_skip", "red_reverse", "red_draw2",
+                  "yellow_7", "green_skip", "blue_9", "wild", "wild_draw4"]
+        sw, sh = 256, 348
+        gap = 8
+        ls = Image.new("RGB", (len(sample) * (sw // 2 + gap) + gap, sh // 2 + gap * 2), (30, 32, 38))
+        for i, nm in enumerate(sample):
+            with Image.open(os.path.join(tex, nm + ".png")) as im:
+                ls.paste(im.resize((sw // 2, sh // 2), Image.LANCZOS).convert("RGB"),
+                         (gap + i * (sw // 2 + gap), gap), im.resize((sw // 2, sh // 2), Image.LANCZOS))
+        ls.save(os.path.join(DIST_DIR, "pack-preview-" + lang + ".png"), optimize=True)
 
-    print("faces:", len(faces), "models:", len(model_order))
+    print("faces:", len(specs), "languages:", len(LANGS), "entries:", len(entries))
     print("pack:", PACK_DIR)
     print("zip :", zpath, os.path.getsize(zpath), "bytes")
 

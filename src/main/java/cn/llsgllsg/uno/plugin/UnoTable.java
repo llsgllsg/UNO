@@ -1058,9 +1058,9 @@ public class UnoTable {
                 }
             };
             if (delayTicks == 0) {
-                plugin.getServer().getScheduler().runTask(plugin, task);
+                Sched.region(plugin, center(), task);
             } else {
-                plugin.getServer().getScheduler().runTaskLater(plugin, task, delayTicks);
+                Sched.regionLater(plugin, center(), delayTicks, task);
             }
         }
     }
@@ -1172,10 +1172,18 @@ public class UnoTable {
      * immediately and let the built-in AI take over the hand.
      */
     public void handleDisconnect(Player player) {
+        handleDisconnect(player, true);
+    }
+
+    /**
+     * @param restoreInventory false when the caller already restored the player's inventory on
+     *                         the player's own thread (Folia cross-region disconnect)
+     */
+    public void handleDisconnect(Player player, boolean restoreInventory) {
         if (game == null) return;
         CardPlayer cp = playerOf(player.getUniqueId());
         if (cp == null || cp.takeover || cp.isBot()) return;
-        if (plugin.backups.has(player.getUniqueId())) plugin.backups.restore(player);
+        if (restoreInventory && plugin.backups.has(player.getUniqueId())) plugin.backups.restore(player);
         cp.bot = fallbackAi();
         cp.takeover = true;
         autoActAt = 0;
@@ -1495,7 +1503,7 @@ public class UnoTable {
             double centreOffset = 1.5 / 16.0 * slot.scale;
             Location loc = new Location(w, slot.cx + centreOffset * Math.sin(theta), slot.bottomY,
                     slot.cz + centreOffset * Math.cos(theta));
-            entity.teleport(loc);
+            Sched.teleport(entity, loc);
             Matrix4f m = new Matrix4f()
                     .rotate(new Quaternionf(new AxisAngle4f(theta, 0f, 1f, 0f)))
                     .rotate(new Quaternionf(new AxisAngle4f((float) Math.toRadians(-90f), 1f, 0f, 0f)))

@@ -6,6 +6,7 @@ import cn.llsgllsg.uno.plugin.game.CardGame;
 import cn.llsgllsg.uno.plugin.game.CardPlayer;
 import cn.llsgllsg.uno.plugin.game.Shard;
 import cn.llsgllsg.uno.plugin.game.TableRuleConfig;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -81,16 +82,51 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label,
                              @NotNull String[] args) {
+        if (Sched.isFolia()) {
+            // Folia: commands arrive on the global region thread. Hop to the thread that owns
+            // the player / the addressed table before touching anything.
+            if (sender instanceof Player p) {
+                Sched.player(plugin, p, () -> dispatchFolia(p, args));
+            } else {
+                UnoTable t = args.length > 1 ? resolve(sender, args[1]) : null;
+                if (t != null) Sched.region(plugin, t.center(), () -> execute(sender, args));
+                else Sched.global(plugin, () -> execute(sender, args));
+            }
+            return true;
+        }
+        execute(sender, args);
+        return true;
+    }
+
+    /**
+     * Folia: we are on the player's region thread. If the addressed table lives in another
+     * region, continue on that table's thread (so its displays and seats are touched there).
+     */
+    private void dispatchFolia(Player p, String[] args) {
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("create") || sub.equals("wild")) {
+            execute(p, args);
+            return;
+        }
+        UnoTable t = resolve(p, args.length > 1 ? args[1] : null);
+        if (t != null && t.center() != null && !Bukkit.isOwnedByCurrentRegion(t.center())) {
+            Sched.region(plugin, t.center(), () -> execute(p, args));
+        } else {
+            execute(p, args);
+        }
+    }
+
+    private void execute(CommandSender sender, String[] args) {
         if (args.length == 0) {
             if (sender instanceof Player p) {
                 UnoTable t = resolveForPlayer(p);
                 if (t != null) {
                     plugin.menus.openTableMenu(p, t);
-                    return true;
+                    return;
                 }
             }
             plugin.menus.openHelp(sender);
-            return true;
+            return;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
         try {
@@ -125,7 +161,6 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             plugin.getLogger().warning("/uno " + sub + " failed: " + ex);
             sender.sendMessage(Ui.mm("<red>命令执行出错，请查看服务器日志。</red>"));
         }
-        return true;
     }
 
     // -------------------------------------------------------------- commands
@@ -316,7 +351,24 @@ public class UnoCommand implements CommandExecutor, TabCompleter {
             p.sendMessage(Ui.mm("<red>牌桌周围没有安全的落脚点，无法传送。</red>"));
             return;
         }
+        if (Sched.isFolia()) {
+            final UnoTable target = table;
+            if (Bukkit.isOwnedByCurrentRegion(p)) {
+                Sched.player(plugin, p, () -> p.teleportAsync(dest).thenAccept(ok -> {
+                    if (ok) Sched.player(plugin, p, () -> afterTeleport(p, target));
+                }));
+            } else {
+                p.teleportAsync(dest).thenAccept(ok -> {
+                    if (ok) Sched.player(plugin, p, () -> afterTeleport(p, target));
+                });
+            }
+            return;
+        }
         p.teleport(dest);
+        afterTeleport(p, table);
+    }
+
+    private void afterTeleport(Player p, UnoTable table) {
         p.sendMessage(Ui.mm("<green>已传送到 UNO 牌桌 <gold>#" + table.shortId() + "</gold>。</green>"));
         if (table.seatOf(p.getUniqueId()) == null) {
             if (!table.join(p, null)) plugin.menus.openTableMenu(p, table);

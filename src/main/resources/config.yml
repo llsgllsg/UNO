@@ -13,3 +13,12 @@ language: zh_cn
 # 默认关闭 / disabled by default.
 auto-merge-resource-pack:
   enabled: false
+
+# 新版本检查 / Update check.
+# 启动后异步访问 GitHub 查询最新 Release；发现比当前 jar 新的版本时，每隔 interval-minutes
+# 分钟给有 uno.admin 权限的在线玩家（默认即 OP）发一条带下载链接的聊天提示。控制台也会记一条日志。
+# When enabled, the plugin asks GitHub for the newest release and reminds online players with
+# the uno.admin permission every interval-minutes minutes while an update is available.
+update-check:
+  enabled: true
+  interval-minutes: 30

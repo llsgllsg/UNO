@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -22,10 +23,48 @@ import java.util.zip.ZipInputStream;
  */
 public final class ExternalPackMerger {
 
+    /** File name of the resource pack that is exported into the plugin data folder. */
+    public static final String PACK_FILE_NAME = "UNO-ResourcePack.zip";
+
     private ExternalPackMerger() {
     }
 
+    /**
+     * Writes the bundled resource pack into the UNO plugin folder
+     * ({@code plugins/UNO/UNO-ResourcePack.zip}) so it can be handed to players or uploaded to a
+     * pack host without unpacking the plugin jar. The file is replaced whenever its content
+     * differs from the version bundled in the currently installed jar.
+     */
+    public static File exportToPluginFolder(UnoPlugin plugin) {
+        File dir = plugin.getDataFolder();
+        File out = new File(dir, PACK_FILE_NAME);
+        try (InputStream raw = plugin.getResource("pack/UNO-ResourcePack.zip")) {
+            if (raw == null) {
+                plugin.getLogger().warning("Bundled resource pack (pack/UNO-ResourcePack.zip) is missing from the UNO jar.");
+                return null;
+            }
+            byte[] bytes = raw.readAllBytes();
+            boolean same = out.isFile() && out.length() == bytes.length
+                    && java.util.Arrays.equals(Files.readAllBytes(out.toPath()), bytes);
+            if (!same) {
+                if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) {
+                    plugin.getLogger().warning("Could not create plugin folder " + dir);
+                    return null;
+                }
+                File tmp = new File(dir, PACK_FILE_NAME + ".tmp");
+                Files.write(tmp.toPath(), bytes);
+                Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                plugin.getLogger().info("Resource pack written to " + out.getPath() + " (" + bytes.length + " bytes).");
+            }
+            return out;
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to export the UNO resource pack: " + e);
+            return null;
+        }
+    }
+
     public static void run(UnoPlugin plugin) {
+        exportToPluginFolder(plugin);
         FileConfiguration config = plugin.getConfig();
         if (!config.getBoolean("auto-merge-resource-pack.enabled", false)) return;
 

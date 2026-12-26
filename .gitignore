@@ -25,3 +25,10 @@ tools/livetest/classes/
 tools/livetest/*.jar
 tools/livetest/cp.txt
 tools/inspect_pack.py
+
+# local test server / scratch artifacts
+folia-test/
+target-folia*.json
+tools/foliatest/classes/
+tools/foliatest/*.jar
+tools/foliatest/cp.txt

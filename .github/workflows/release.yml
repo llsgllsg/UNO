@@ -115,9 +115,16 @@ jobs:
           3. 进游戏执行 \`/uno create\` 放一张牌桌，或执行 \`/uno wild\` 随处开一桌野外 UNO。
 
           ### 环境要求
-          - Paper 26.2+（编译用 paper-api 26.2，实机测试 26.3）
-          - Java 25
+          - Paper 1.21.4 ~ 1.21.11 或 26.1 ~ 26.3（编译用 paper-api 1.21.4，实机测试 26.3）
+          - Folia（1.21.4+）同样支持
+          - Java 21+
           - 可选：bStats 插件 ID 36184（可在 \`plugins/bStats/config.yml\` 关闭）
+
+          ### 1.2.0 亮点
+          - 启动时自动把资源包导出到 \`plugins/UNO/UNO-ResourcePack.zip\`
+          - 卡面文字 / 动作图标 / 手牌字体支持 zh_cn、en_us、fr_fr、de_de、ja_jp、es_es 六种语言（\`config.yml\` 的 \`language\`），中文词条独立成 \`lang/zh_cn.txt\`
+          - 向下兼容 Paper 1.21.4+，并支持 Folia 区域调度
+          - 新版本检查：发现更新后每 30 分钟提醒一次有 \`uno.admin\` 权限的在线玩家（\`update-check\` 可配置）
 
           ### 附件
           - \`UNO-${ver}.jar\` — 插件本体

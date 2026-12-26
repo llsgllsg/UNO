@@ -18,10 +18,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
@@ -30,14 +33,18 @@ import java.util.logging.Level;
 public class TableManager {
 
     private final UnoPlugin plugin;
-    private final LinkedHashMap<UUID, UnoTable> tables = new LinkedHashMap<>();
+    /** Guarded by its own monitor: tables can be touched from different Folia region threads. */
+    private final Map<UUID, UnoTable> tables = Collections.synchronizedMap(new LinkedHashMap<>());
 
     public TableManager(UnoPlugin plugin) {
         this.plugin = plugin;
     }
 
+    /** Live tables. A snapshot is returned so that Folia region threads can iterate safely. */
     public Collection<UnoTable> all() {
-        return tables.values();
+        synchronized (tables) {
+            return new ArrayList<>(tables.values());
+        }
     }
 
     public int count() {
@@ -50,7 +57,7 @@ public class TableManager {
 
     public UnoTable getByBlock(Location loc) {
         if (loc == null) return null;
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             if (t.isTableBlock(loc)) return t;
         }
         return null;
@@ -71,7 +78,7 @@ public class TableManager {
         }
         if (s.length() < 4) return null;
         UnoTable found = null;
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             if (t.id.toString().startsWith(s)) {
                 if (found != null) return null;
                 found = t;
@@ -85,7 +92,7 @@ public class TableManager {
         Location loc = player.getLocation();
         UnoTable best = null;
         double bestDist = Double.MAX_VALUE;
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             if (!t.worldName.equals(w.getName())) continue;
             double cx = t.x + 1.0, cz = t.z + 1.0;
             double d = Math.sqrt(Math.pow(loc.getX() - cx, 2) + Math.pow(loc.getZ() - cz, 2)
@@ -99,7 +106,7 @@ public class TableManager {
     }
 
     public boolean overlaps(World w, int x, int y, int z) {
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             if (!t.worldName.equals(w.getName())) continue;
             if (Math.abs(t.x - x) <= 1 && Math.abs(t.z - z) <= 1 && Math.abs(t.y - y) <= 1) return true;
         }
@@ -180,17 +187,52 @@ public class TableManager {
     // ------------------------------------------------------------------ tick
 
     public void tick() {
-        for (UnoTable t : new ArrayList<>(tables.values())) {
+        if (Sched.isFolia()) {
+            tickFolia();
+            return;
+        }
+        for (UnoTable t : all()) {
+            tickTable(t);
+        }
+    }
+
+    private void tickTable(UnoTable t) {
+        try {
+            t.tick();
+        } catch (Exception ex) {
+            plugin.getLogger().log(Level.WARNING, "Tick failed for table " + t.id, ex);
+        }
+    }
+
+    /** Tables whose tick task is still queued on their region thread (Folia only). */
+    private final Set<UUID> pendingTicks = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Folia: called from the global region thread every 5 ticks. Each table is ticked on the
+     * thread that owns its region; at most one tick per table is queued at any time so that a
+     * slow region cannot build up a backlog.
+     */
+    private void tickFolia() {
+        for (UnoTable t : all()) {
+            Location loc = t.center();
+            if (loc == null) continue;
+            if (!pendingTicks.add(t.id)) continue;
             try {
-                t.tick();
-            } catch (Exception ex) {
-                plugin.getLogger().log(Level.WARNING, "Tick failed for table " + t.id, ex);
+                Bukkit.getRegionScheduler().execute(plugin, loc, () -> {
+                    try {
+                        tickTable(t);
+                    } finally {
+                        pendingTicks.remove(t.id);
+                    }
+                });
+            } catch (Throwable ex) {
+                pendingTicks.remove(t.id);
             }
         }
     }
 
     public void shutdown() {
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             try {
                 t.removeDisplays();
             } catch (Exception ignored) {
@@ -207,7 +249,7 @@ public class TableManager {
 
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
-        for (UnoTable t : tables.values()) {
+        for (UnoTable t : all()) {
             if (t.temporary) continue;
             String path = "tables." + t.id;
             yaml.set(path + ".world", t.worldName);
@@ -263,7 +305,7 @@ public class TableManager {
     public void load() {
         // Drop the display entities of any previously loaded tables before rebuilding them,
         // otherwise a save/load cycle leaves stale item/text displays behind in the world.
-        for (UnoTable old : new ArrayList<>(tables.values())) {
+        for (UnoTable old : all()) {
             try {
                 old.removeDisplays();
             } catch (Exception ignored) {

@@ -3,13 +3,21 @@
 把 Fabric 模组 [zbx1425/minopp](https://github.com/zbx1425/minopp)（Minecraft 里的 UNO 牌桌，原项目名 minopp）移植为**纯服务端 Paper 插件**
 仅需要客户端安装材质包即可
 
+## 1.2.0 新内容
+
+- **自动导出资源包**：启动时把内置资源包写到 `plugins/UNO/UNO-ResourcePack.zip`（每次更新自动覆盖），可直接发给玩家。
+- **多语言卡面**：`zh_cn` / `en_us` / `fr_fr` / `de_de` / `ja_jp` / `es_es` 六种语言的牌面文字、动作物品图标与手牌位图字体全部内置；在 `config.yml` 的 `language` 切换。中文词条也独立放在 `lang/zh_cn.txt`。
+- **向下兼容**：Paper 1.21.4 ~ 1.21.11 以及 26.1 ~ 26.3（Java 21+）。
+- **Folia 支持**：`folia-supported: true`，牌桌 tick 按所在区域调度，传送、背包、菜单点击都切到对应线程。
+- **更新提醒**：`update-check.enabled`（默认 `true`）与 `update-check.interval-minutes`（默认 `30`）。启动后异步访问 GitHub Release，发现比当前 jar 新的版本时，每隔 30 分钟给有 `uno.admin` 权限的在线玩家发一条带下载链接的聊天提示，控制台也记一条日志。
+
 
 ## 安装
 
 1. 将插件放入plugins文件夹
 2. 设置服务器分发资源包
 3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` / 规则设置等管理命令；房主也可以拆自己的牌桌。**规则只有管理员可以查看和修改**，普通玩家的牌桌菜单里不会显示规则详情。
-4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份）。
+4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份、`UNO-ResourcePack.zip` 自动导出的资源包）。
 
 ## 快速开始
 
@@ -148,7 +156,7 @@
 - **无头规则自测**：`src/test/java/cn/llsgllsg/uno/plugin/game/GameSelfTest.java`（纯 Java，`main` 方法）。
   `java -cp "target\classes;target\test-classes" cn.llsgllsg.uno.plugin.game.GameSelfTest`
   最近一次结果：`ALL TESTS PASSED (1112 checks, 60 simulated games)`。覆盖牌组构成、可压牌判断、叠加罚抽（含 +4 压 +2、罚抽结束回合）、转色、7 换牌、0 轮转、喊 UNO/质疑、强弱制出牌、胜负判定、牌数守恒、4 人 AutoPlayer 随机长对局，以及规则开关/读档不被改写。
-- **实机测试**（`tools/livetest/LiveTestPlugin.java`，临时测试插件，不随成品发布）：在 Paper 26.3 上用 4 个机器人跑多局（规则掩码 3/127/0/47/111），验证展示实体、每人私有牌面、牌桌存读档、清理等。上一轮大厅/背包改动后的完整冒烟未重跑（用户要求直接交付），本轮回归了规则引擎自测与构建。
+- **实机测试**：`tools/livetest/LiveTestPlugin.java` 在 Paper 26.3 上用 4 个机器人跑多局，验证展示实体、每人私有牌面、牌桌存读档、清理等；`tools/foliatest/FoliaLiveTest.java` 在 Folia 26.3 上验证区域调度下的建桌、机器人对局与存读档。
 - 需要真实客户端才能看到的效果：动作栏位图手牌、各玩家独立牌面朝向、物品图标、点击菜单等，服务端冒烟只能确认不抛异常。
 
 ## 统计（bStats）
@@ -168,7 +176,7 @@
 
 ```
 uno/
-├─ pom.xml                       Maven 构建（paper-api 26.2 provided，release 25）
+├─ pom.xml                       Maven 构建（paper-api 1.21.4 provided，release 21）
 ├─ README.md
 ├─ LICENSE                       本项目（代码 + 原创素材）的 MIT 许可
 ├─ NOTICE.md                     上游 minopp 的 MIT 代码许可、私有素材声明与 bStats 声明

@@ -1,0 +1,5 @@
+name: FoliaLiveTest
+version: '1.0'
+main: foliatest.FoliaLiveTest
+api-version: '1.21.4'
+folia-supported: true

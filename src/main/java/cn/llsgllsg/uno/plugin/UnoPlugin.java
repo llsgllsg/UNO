@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import java.util.logging.Level;
 
@@ -20,8 +21,10 @@ public final class UnoPlugin extends JavaPlugin {
     public HandItem handItem;
     public InventoryBackups backups;
     public UnoCommand commands;
+    public UpdateChecker updateChecker;
 
     private BukkitTask tickTask;
+    private ScheduledTask foliaTickTask;
     private Metrics metrics;
 
     /** bStats plugin id for "Uno" (uno on bStats). */
@@ -58,16 +61,26 @@ public final class UnoPlugin extends JavaPlugin {
             getLogger().severe("Command /uno is missing from plugin.yml!");
         }
         getServer().getPluginManager().registerEvents(new UnoListener(this), this);
+        updateChecker = new UpdateChecker(this);
+        updateChecker.start();
 
-        tickTask = getServer().getScheduler().runTaskTimer(this, () -> {
+        Runnable tick = () -> {
             try {
                 tables.tick();
             } catch (Throwable t) {
                 getLogger().log(Level.SEVERE, "Table tick failed", t);
             }
-        }, 20L, 5L);
+        };
+        if (Sched.isFolia()) {
+            // Folia: the global region thread only dispatches; every table is ticked on the
+            // thread that owns its region (see TableManager#tick).
+            foliaTickTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> tick.run(), 20L, 5L);
+        } else {
+            tickTask = getServer().getScheduler().runTaskTimer(this, tick, 20L, 5L);
+        }
 
-        getLogger().info("UNO enabled: UNO table plugin loaded " + tables.count() + " table(s).");
+        getLogger().info("UNO enabled: UNO table plugin loaded " + tables.count() + " table(s)."
+                + (Sched.isFolia() ? " (Folia region scheduling)" : ""));
     }
 
     @Override
@@ -79,6 +92,19 @@ public final class UnoPlugin extends JavaPlugin {
             }
             tickTask = null;
         }
+        if (foliaTickTask != null) {
+            try {
+                foliaTickTask.cancel();
+            } catch (Exception ignored) {
+            }
+            foliaTickTask = null;
+        }
+        if (updateChecker != null) {
+            try {
+                updateChecker.stop();
+            } catch (Exception ignored) {
+            }
+        }
         if (tables != null) {
             try {
                 tables.shutdown();
@@ -86,7 +112,9 @@ public final class UnoPlugin extends JavaPlugin {
                 getLogger().log(Level.WARNING, "Failed to shut down tables cleanly", ex);
             }
         }
-        if (backups != null) {
+        // On Folia this method runs on the global region thread, so player inventories may not
+        // be touched here. Backups stay on disk and are restored when the player joins again.
+        if (backups != null && !Sched.isFolia()) {
             try {
                 backups.restoreAllOnline(Bukkit.getOnlinePlayers());
             } catch (Exception ex) {

@@ -185,7 +185,7 @@ public class UnoListener implements Listener {
                 String action = raw >= 0 && raw < event.getView().getTopInventory().getSize()
                         ? holder.actions.get(raw) : null;
                 if (action != null) {
-                    Bukkit.getScheduler().runTask(plugin, () -> plugin.menus.handleClick(player, holder, raw));
+                    Sched.player(plugin, player, () -> plugin.menus.handleClick(player, holder, raw));
                 }
             }
             return;
@@ -252,6 +252,16 @@ public class UnoListener implements Listener {
             if (cp == null || table.game == null) continue;
             if (cp.takeover || cp.isBot()) continue;
             // Mid-round disconnect: give the inventory back at once, then let AI play this hand.
+            if (Sched.isFolia()) {
+                Location c = table.center();
+                if (c != null && !Bukkit.isOwnedByCurrentRegion(c)) {
+                    // The inventory belongs to the player's thread, the table to its own region:
+                    // restore right here, then hand the table-side takeover to that region.
+                    if (plugin.backups.has(player.getUniqueId())) plugin.backups.restore(player);
+                    Sched.region(plugin, c, () -> table.handleDisconnect(player, false));
+                    continue;
+                }
+            }
             table.handleDisconnect(player);
         }
     }

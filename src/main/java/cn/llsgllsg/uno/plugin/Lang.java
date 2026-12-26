@@ -18,10 +18,11 @@ import java.util.regex.Pattern;
  * Tiny offline phrase-table translator.
  * <p>
  * Every player-facing MiniMessage string in the source is written in Simplified Chinese (the
- * original language of the plugin). The default {@code zh_cn} returns those strings untouched.
- * For the other supported languages a TSV table ({@code lang/<code>.txt} inside the jar) maps
- * Chinese phrases to translations; {@link #tr(String)} replaces the phrases in text segments
- * while leaving MiniMessage tags (&lt;gold&gt;, &lt;click:...&gt; ...) untouched.
+ * original language of the plugin). Every supported language, {@code zh_cn} included, has its
+ * own TSV table ({@code lang/<code>.txt} inside the jar). {@code zh_cn.txt} maps every Chinese
+ * phrase to itself, so it doubles as the complete list of translatable strings. The other
+ * tables map Chinese phrases to translations; {@link #tr(String)} replaces the phrases in text
+ * segments while leaving MiniMessage tags (&lt;gold&gt;, &lt;click:...&gt; ...) untouched.
  * <p>
  * Longest phrase wins, so a complete sentence key takes precedence over its shorter parts.
  */
@@ -47,6 +48,20 @@ public final class Lang {
         return false;
     }
 
+    /** Index of the active language in {@link #CODES} (also the model/font block number). */
+    public static int index() {
+        String c = code;
+        for (int i = 0; i < CODES.length; i++) {
+            if (CODES[i].equals(c)) return i;
+        }
+        return 0;
+    }
+
+    /** Resource id of the bitmap card font of the active language ({@code cards_<code>}). */
+    public static String fontName() {
+        return "cards_" + code;
+    }
+
     public static String normalize(String requested) {
         String c = requested == null ? "zh_cn" : requested.trim().toLowerCase(Locale.ROOT).replace('-', '_');
         return known(c) ? c : "zh_cn";
@@ -56,11 +71,6 @@ public final class Lang {
     public static void load(String requested) {
         String c = normalize(requested);
         code = c;
-        if (c.equals("zh_cn")) {
-            dict = Map.of();
-            pattern = null;
-            return;
-        }
         Map<String, String> map = new HashMap<>();
         String path = "/lang/" + c + ".txt";
         try (InputStream in = Lang.class.getResourceAsStream(path)) {
