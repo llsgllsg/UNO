@@ -3,6 +3,7 @@ package cn.llsgllsg.uno.plugin;
 import cn.llsgllsg.uno.plugin.game.Card;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.ShadowColor;
 
 import java.util.List;
 
@@ -52,11 +53,20 @@ public final class Hud {
         int model = card != null ? card.modelId() : HandItem.MODEL;
         int index = Math.max(0, Math.min(53, model - 1));
         char code = (char) ((selected ? SELECTED_BASE : NORMAL_BASE) + band * BAND_STRIDE + index);
-        return Component.text(String.valueOf(code)).font(FONT);
+        return plain(code);
     }
 
     private static Component spacer(char code) {
-        return Component.text(String.valueOf(code)).font(FONT);
+        return plain(code);
+    }
+
+    /**
+     * The action bar is drawn with drop shadows by the vanilla client. A shadow is a
+     * second copy of the glyph shifted one pixel down-right, which makes the detailed
+     * card images look doubled and blurry, so the HUD glyphs explicitly opt out of it.
+     */
+    private static Component plain(char code) {
+        return Component.text(String.valueOf(code)).font(FONT).shadowColor(ShadowColor.none());
     }
 
     /**

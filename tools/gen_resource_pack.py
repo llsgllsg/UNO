@@ -408,11 +408,18 @@ def make_action_icon(kind):
 # The action bar's hand HUD can span several lines. Vanilla text cannot insert line
 # breaks in an action bar, but a bitmap-font glyph may be taller than one 9px text line:
 # the client draws it with its top at (baseline - ascent). Each "band" therefore holds the
-# same 54 cards drawn at the bottom of a taller cell (48, 100, 152, 204 px); mixing bands in
-# one row makes every card's bottom edge line up on the action bar baseline.
-# 2026-12-26: back down to 24x32 GUI pixels and sharpened (the 36x48 version looked
-# blurry because the 256x348 source was downscaled without any sharpening pass).
-FONT_CELL_W = 75          # 75 * 54 = 4050 <= 4096 (bitmap font atlas width limit)
+# same 54 cards drawn at the TOP of a taller cell (the cell grows upward from the
+# baseline); the art of band b therefore starts 36*b GUI px higher than band 0, so
+# consecutive bands used by consecutive HUD rows are spaced exactly 36 px apart.
+# 2026-12-26 (1.1.2): the client samples a bitmap-font glyph at 1 texel = 1 GUI pixel
+# (FontTexture uses NEAREST filtering at 256x256 per stitched sheet), so a 24x32 atlas
+# is blown up 3x on the user's GUI scale 3 and looks chunky/blurry. Glyphs are therefore
+# supersampled: the atlas stores 3x denser pixels (72x96) while the JSON "height" stays
+# in GUI pixels (32), which makes the client draw 72x96 texels into a 24x32 GUI-pixel
+# box -> 1 texel per screen pixel at GUI scale 3. The mod's Hud also turns the action
+# bar's drop shadow off (shadowColor none), which was doubling every glyph edge.
+FONT_OVERSAMPLE = 3      # atlas texels per GUI pixel
+FONT_CELL_W = 72          # == 24*3; 72 * 54 = 3888 <= 4096 (bitmap font atlas width limit)
 FONT_CARD_W, FONT_CARD_H = 24, 32
 FONT_HEIGHT = 32          # rendered glyph height in GUI pixels of band 0 (ascent = height)
 FONT_ROW_PITCH = 36       # vertical distance between two HUD rows
@@ -427,17 +434,14 @@ SPACE_LEAD_BASE = 0xF200   # U+F200 + d      -> advance = +12.5 * d (half a card
 
 
 def _small_face(img, selected):
-    """24x32 HUD copy of a card face; the selected one gets a bright golden border."""
-    # Down-sample in two steps with a sharpening pass in between so the digits and
-    # the corner marks stay crisp at the small HUD size.
-    small = img.resize((FONT_CARD_W * 3, FONT_CARD_H * 3), Image.LANCZOS)
-    small = small.filter(ImageFilter.UnsharpMask(radius=2.0, percent=130, threshold=1))
-    small = small.resize((FONT_CARD_W, FONT_CARD_H), Image.LANCZOS)
-    small = small.filter(ImageFilter.UnsharpMask(radius=0.7, percent=70, threshold=1))
+    """Supersampled HUD copy of a card face; the selected one gets a golden border."""
+    tw, th = FONT_CARD_W * FONT_OVERSAMPLE, FONT_CARD_H * FONT_OVERSAMPLE
+    small = img.resize((tw, th), Image.LANCZOS)
+    small = small.filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
     if selected:
         d = ImageDraw.Draw(small)
-        d.rounded_rectangle([0, 0, FONT_CARD_W - 1, FONT_CARD_H - 1], radius=3,
-                            outline=(255, 196, 36, 255), width=2)
+        d.rounded_rectangle([0, 0, tw - 1, th - 1], radius=3 * FONT_OVERSAMPLE,
+                            outline=(255, 196, 36, 255), width=2 * FONT_OVERSAMPLE)
     return small
 
 
@@ -451,10 +455,11 @@ def write_card_font(faces, pack_dir):
     names = ["cards.png", "cards_r1.png", "cards_r2.png", "cards_r3.png"]
     for band in range(FONT_BANDS):
         h = FONT_HEIGHT + FONT_ROW_PITCH * band
-        atlas = Image.new("RGBA", (FONT_CELL_W * len(faces), h * 2), (0, 0, 0, 0))
+        th = h * FONT_OVERSAMPLE
+        atlas = Image.new("RGBA", (FONT_CELL_W * len(faces), th * 2), (0, 0, 0, 0))
         for i, (_, img) in enumerate(faces):
             atlas.alpha_composite(_small_face(img, False), (i * FONT_CELL_W, 0))
-            atlas.alpha_composite(_small_face(img, True), (i * FONT_CELL_W, h))
+            atlas.alpha_composite(_small_face(img, True), (i * FONT_CELL_W, th))
         atlas.save(os.path.join(tex_dir, names[band]), optimize=True)
         normal = FONT_NORMAL_BASE + band * FONT_BAND_STRIDE
         selected = FONT_SELECTED_BASE + band * FONT_BAND_STRIDE
