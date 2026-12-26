@@ -22,6 +22,7 @@ public final class UnoPlugin extends JavaPlugin {
     public InventoryBackups backups;
     public UnoCommand commands;
     public UpdateChecker updateChecker;
+    public ResourcePackService resourcePack;
 
     private BukkitTask tickTask;
     private ScheduledTask foliaTickTask;
@@ -39,7 +40,6 @@ public final class UnoPlugin extends JavaPlugin {
         instance = this;
         saveDefaultConfig();
         Lang.load(getConfig().getString("language", "zh_cn"));
-        ExternalPackMerger.run(this);
         try {
             metrics = new Metrics(this, BSTATS_PLUGIN_ID);
         } catch (Throwable t) {
@@ -63,6 +63,8 @@ public final class UnoPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new UnoListener(this), this);
         updateChecker = new UpdateChecker(this);
         updateChecker.start();
+        resourcePack = new ResourcePackService(this);
+        resourcePack.start();
 
         Runnable tick = () -> {
             try {
@@ -85,6 +87,12 @@ public final class UnoPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (resourcePack != null) {
+            try {
+                resourcePack.stop();
+            } catch (Exception ignored) {
+            }
+        }
         if (tickTask != null) {
             try {
                 tickTask.cancel();

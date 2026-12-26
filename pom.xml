@@ -57,14 +57,6 @@
                     <exclude>plugin.yml</exclude>
                 </excludes>
             </resource>
-            <resource>
-                <directory>dist</directory>
-                <targetPath>pack</targetPath>
-                <filtering>false</filtering>
-                <includes>
-                    <include>UNO-ResourcePack.zip</include>
-                </includes>
-            </resource>
         </resources>
         <plugins>
             <plugin>

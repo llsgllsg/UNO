@@ -5,7 +5,7 @@
 
 ## 1.2.0 新内容
 
-- **自动导出资源包**：启动时把内置资源包写到 `plugins/UNO/UNO-ResourcePack.zip`（每次更新自动覆盖），可直接发给玩家。
+- **资源包自动下载与回退**：插件 jar 不再内嵌资源包（约 260KB）。启动时异步从 OSS 下载 `UNO-ResourcePack-1.2.0.zip` 到 `plugins/UNO/UNO-ResourcePack.zip` 并校验 SHA-1（已有且校验通过则复用）；下载失败（例如 OSS 流量用尽）时控制台警告、在线 `uno.admin` 玩家收到带 GitHub 链接的提示，并每 `resource-pack.retry-minutes`（默认 30）分钟重试。玩家客户端报告下载失败（`FAILED_DOWNLOAD` / `INVALID_URL`）时也会收到可点击的 GitHub 下载链接。`resource-pack.send-to-players`（默认 `false`；线上已有 DynamicResourcePack 派发合并包时保持 `false`）决定是否同时由插件主动推包给进服玩家。
 - **多语言卡面**：`zh_cn` / `en_us` / `fr_fr` / `de_de` / `ja_jp` / `es_es` 六种语言的牌面文字、动作物品图标与手牌位图字体全部内置；在 `config.yml` 的 `language` 切换。中文词条也独立放在 `lang/zh_cn.txt`。
 - **向下兼容**：Paper 1.21.4 ~ 1.21.11 以及 26.1 ~ 26.3（Java 21+）。
 - **Folia 支持**：`folia-supported: true`，牌桌 tick 按所在区域调度，传送、背包、菜单点击都切到对应线程。
@@ -17,7 +17,8 @@
 1. 将插件放入plugins文件夹
 2. 设置服务器分发资源包
 3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` / 规则设置等管理命令；房主也可以拆自己的牌桌。**规则只有管理员可以查看和修改**，普通玩家的牌桌菜单里不会显示规则详情。
-4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份、`UNO-ResourcePack.zip` 自动导出的资源包）。
+4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份、`UNO-ResourcePack.zip` 启动时从 OSS 自动下载的资源包）。
+5. 资源包配置（`config.yml`）：`resource-pack.enabled`（默认 `true`）、`resource-pack.url`（OSS 地址）、`resource-pack.sha1`（校验值）、`resource-pack.github-url`（下载失败时提示的 GitHub 地址）、`resource-pack.retry-minutes`（默认 `30`）、`resource-pack.send-to-players` / `force` / `prompt`。
 
 ## 快速开始
 

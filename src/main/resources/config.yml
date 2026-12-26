@@ -14,6 +14,31 @@ language: zh_cn
 auto-merge-resource-pack:
   enabled: false
 
+# 资源包自动下载 / Resource pack auto-download.
+# 启动后异步从 url 下载资源包到 plugins/UNO/UNO-ResourcePack.zip（插件 jar 不再内嵌资源包），
+# 下载完成后用 sha1 校验；已有文件且校验通过就直接复用，不会重复下载。
+# 下载失败（例如 OSS 流量用尽）时：控制台给出警告 + GitHub 下载地址，在线拥有 uno.admin
+# 权限的玩家会收到一条带可点击 GitHub 链接的提示，并每隔 retry-minutes 分钟自动重试。
+# 启用 auto-merge-resource-pack 时，资源包就绪（下载成功或已存在）后会自动合并到 ItemsAdder / CraftEngine。
+# On startup the pack is fetched asynchronously from url to plugins/UNO/UNO-ResourcePack.zip
+# and verified with sha1. If the download fails (for example the OSS traffic quota is used up)
+# online uno.admin players get a chat notice with a clickable GitHub link and the download is
+# retried every retry-minutes minutes.
+resource-pack:
+  enabled: true
+  url: "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-1.2.0.zip"
+  sha1: "95cf9604e198e8120fbe08d791a5a470e05bd79c"
+  # 下载失败时提示管理员/玩家去这里手动下载（也用于同版本号下 OSS 文件被替换后的恢复）。
+  github-url: "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-1.2.0.zip"
+  retry-minutes: 30
+  # 是否主动把上面 url 的资源包推给进服玩家（只含 UNO 资源）。如果服务器另有
+  # DynamicResourcePack 等插件在推送合并包，请保持 false，避免两个包互相覆盖。
+  # Also push this pack to joining players. Keep false when another plugin (e.g.
+  # DynamicResourcePack) distributes the merged pack already.
+  send-to-players: false
+  force: false
+  prompt: "安装 UNO 资源包即可看到卡牌贴图"
+
 # 新版本检查 / Update check.
 # 启动后异步访问 GitHub 查询最新 Release；发现比当前 jar 新的版本时，每隔 interval-minutes
 # 分钟给有 uno.admin 权限的在线玩家（默认即 OP）发一条带下载链接的聊天提示。控制台也会记一条日志。

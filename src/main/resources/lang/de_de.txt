@@ -409,3 +409,4 @@ UNO 牌桌 #	UNO-Tisch #
 ，#	, #
 ：UNO！</red></bold>	: UNO! </red></bold>
 ？	?
+<yellow>UNO 资源包下载失败，请到 GitHub 下载并安装：</yellow> 	<yellow>Das UNO-Ressourcenpaket konnte nicht heruntergeladen werden. Bitte lade es von GitHub herunter und installiere es:</yellow> 
