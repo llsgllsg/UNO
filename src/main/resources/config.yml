@@ -14,22 +14,27 @@ language: zh_cn
 auto-merge-resource-pack:
   enabled: false
 
-# 资源包自动下载 / Resource pack auto-download.
-# 启动后异步从 url 下载资源包到 plugins/UNO/UNO-ResourcePack.zip（插件 jar 不再内嵌资源包），
-# 下载完成后用 sha1 校验；已有文件且校验通过就直接复用，不会重复下载。
-# 下载失败（例如 OSS 流量用尽）时：控制台给出警告 + GitHub 下载地址，在线拥有 uno.admin
-# 权限的玩家会收到一条带可点击 GitHub 链接的提示，并每隔 retry-minutes 分钟自动重试。
-# 启用 auto-merge-resource-pack 时，资源包就绪（下载成功或已存在）后会自动合并到 ItemsAdder / CraftEngine。
-# On startup the pack is fetched asynchronously from url to plugins/UNO/UNO-ResourcePack.zip
-# and verified with sha1. If the download fails (for example the OSS traffic quota is used up)
-# online uno.admin players get a chat notice with a clickable GitHub link and the download is
-# retried every retry-minutes minutes.
+# 资源包自动下载（按需只下载一个语言包） / Resource pack auto-download (one language pack only).
+# 插件 jar 不内嵌资源包。启动后按 resource-pack.language 只下载对应的那一个语言包到
+# plugins/UNO/UNO-ResourcePack-<language>.zip（例如 zh_cn → UNO-ResourcePack-zh_cn.zip，约 3 MB），
+# 不会下载全部语言。language: auto 表示跟随上面的 language；也可以写 zh_cn / en_us / fr_fr / de_de / ja_jp / es_es。
+# 下载完成后用 SHA-1 校验（1.2.0 各语言包的校验值已内置，可用 resource-pack.sha1.<language> 覆盖）；
+# 已有文件且校验通过就直接复用，不会重复下载。下载失败（例如 OSS 流量用尽）时：控制台给出警告 +
+# GitHub 下载地址，在线拥有 uno.admin 权限的玩家会收到一条带可点击 GitHub 链接的提示，
+# 并每隔 retry-minutes 分钟自动重试。启用 auto-merge-resource-pack 时，资源包就绪后会
+# 自动合并到 ItemsAdder / CraftEngine。
+# On startup only the pack for the resolved language is fetched asynchronously to
+# plugins/UNO/UNO-ResourcePack-<language>.zip and verified with SHA-1. {language} in the
+# templates is replaced by that code (e.g. .../UNO-ResourcePack-zh_cn.zip). If the download
+# fails (for example the OSS traffic quota is used up) online uno.admin players get a chat
+# notice with a clickable GitHub link and the download is retried every retry-minutes minutes.
 resource-pack:
   enabled: true
-  url: "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-1.2.0.zip"
-  sha1: "95cf9604e198e8120fbe08d791a5a470e05bd79c"
+  # auto = 跟随 language；或指定 zh_cn / en_us / fr_fr / de_de / ja_jp / es_es
+  language: auto
+  url-template: "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-{language}.zip"
   # 下载失败时提示管理员/玩家去这里手动下载（也用于同版本号下 OSS 文件被替换后的恢复）。
-  github-url: "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-1.2.0.zip"
+  github-url-template: "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-{language}.zip"
   retry-minutes: 30
   # 是否主动把上面 url 的资源包推给进服玩家（只含 UNO 资源）。如果服务器另有
   # DynamicResourcePack 等插件在推送合并包，请保持 false，避免两个包互相覆盖。

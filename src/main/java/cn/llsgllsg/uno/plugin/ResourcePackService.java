@@ -25,15 +25,19 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
- * Keeps {@code plugins/UNO/UNO-ResourcePack.zip} up to date without shipping the (large) texture
- * pack inside the jar. On startup the file is downloaded asynchronously from the configured
- * host (the OSS mirror) and verified against its SHA-1; an existing file with the right hash is
- * reused. When the download fails (for example because the OSS traffic quota is used up) the
+ * Keeps the language-specific {@code plugins/UNO/UNO-ResourcePack-<language>.zip} up to date
+ * without shipping the (large) texture pack inside the jar. Only the single pack for the
+ * configured language is downloaded (never all six languages): by default it follows the
+ * top-level {@code language} setting, or {@code resource-pack.language} can pin another one.
+ * On startup the file is downloaded asynchronously from the configured host (the OSS mirror)
+ * and verified against its SHA-1; an existing file with the right hash is reused. When the
+ * download fails (for example because the OSS traffic quota is used up) the
  * console gets a warning, online {@code uno.admin} players get a chat notice with a clickable
  * GitHub link, and the download is retried every {@code resource-pack.retry-minutes} minutes.
  * <p>
@@ -44,21 +48,33 @@ import java.util.logging.Level;
  */
 public final class ResourcePackService implements Listener {
 
-    /** File name of the resource pack inside the plugin data folder. */
-    public static final String PACK_FILE_NAME = "UNO-ResourcePack.zip";
+    /** File name prefix of the language pack inside the plugin data folder. */
+    public static final String PACK_FILE_PREFIX = "UNO-ResourcePack-";
+    /** File name suffix of the language pack inside the plugin data folder. */
+    public static final String PACK_FILE_SUFFIX = ".zip";
+    /** Whole-pack file name used before per-language packs existed. */
+    public static final String LEGACY_PACK_FILE_NAME = "UNO-ResourcePack.zip";
 
     /** Stable pack id used when pushing the pack to players. */
     private static final UUID PACK_ID = UUID.fromString("3d5a3a1e-7b5f-4a3d-9c3b-0c2b2f7a9e61");
 
-    private static final String DEFAULT_URL =
-            "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-1.2.0.zip";
-    private static final String DEFAULT_GITHUB_URL =
-            "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-1.2.0.zip";
-    private static final String DEFAULT_SHA1 = "95cf9604e198e8120fbe08d791a5a470e05bd79c";
+    private static final String DEFAULT_URL_TEMPLATE =
+            "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-{language}.zip";
+    private static final String DEFAULT_GITHUB_URL_TEMPLATE =
+            "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-{language}.zip";
+    /** SHA-1 of the language packs distributed with 1.2.0; override with {@code resource-pack.sha1.<language>}. */
+    private static final Map<String, String> DEFAULT_SHA1 = Map.of(
+            "zh_cn", "051a1d673885dfa6a784013619c06d29624c6d6e",
+            "en_us", "c7aa1b0ebc1f37787e6c7d5bc2ded41c51d05604",
+            "fr_fr", "73da29dcc59d46e0974c1d6d890357f6115ed080",
+            "de_de", "07230817106416dc45f18ee777cbcad7d8fd7480",
+            "ja_jp", "b35681af4488c7be2e818466b5aa0878b1e4fe74",
+            "es_es", "1b49dc452c4700873714597920257bb7756425b5");
 
     private final UnoPlugin plugin;
     private final boolean enabled;
     private final boolean sendToPlayers;
+    private final String language;
     private final String url;
     private final String githubUrl;
     private final String sha1;
@@ -72,12 +88,44 @@ public final class ResourcePackService implements Listener {
 
     public ResourcePackService(UnoPlugin plugin) {
         this.plugin = plugin;
+        migrateLegacyConfig(plugin);
         this.enabled = plugin.getConfig().getBoolean("resource-pack.enabled", true);
         this.sendToPlayers = plugin.getConfig().getBoolean("resource-pack.send-to-players", false);
-        this.url = plugin.getConfig().getString("resource-pack.url", DEFAULT_URL);
-        this.githubUrl = plugin.getConfig().getString("resource-pack.github-url", DEFAULT_GITHUB_URL);
-        this.sha1 = plugin.getConfig().getString("resource-pack.sha1", DEFAULT_SHA1).trim().toLowerCase(Locale.ROOT);
+        String configured = plugin.getConfig().getString("resource-pack.language", "auto");
+        String code = (configured == null || configured.isBlank() || configured.equalsIgnoreCase("auto"))
+                ? Lang.code() : Lang.normalize(configured);
+        this.language = code;
+        this.url = plugin.getConfig().getString("resource-pack.url-template", DEFAULT_URL_TEMPLATE)
+                .replace("{language}", code);
+        this.githubUrl = plugin.getConfig().getString("resource-pack.github-url-template", DEFAULT_GITHUB_URL_TEMPLATE)
+                .replace("{language}", code);
+        String configuredSha1 = plugin.getConfig().getString("resource-pack.sha1." + code, "");
+        if (configuredSha1 == null || configuredSha1.isBlank()) configuredSha1 = DEFAULT_SHA1.getOrDefault(code, "");
+        this.sha1 = configuredSha1.trim().toLowerCase(Locale.ROOT);
         this.retryMinutes = Math.max(1L, plugin.getConfig().getLong("resource-pack.retry-minutes", 30L));
+    }
+
+    /**
+     * 1.2.0 shipped whole-pack keys ({@code resource-pack.url}, {@code github-url}, {@code sha1}).
+     * Replace them once with the per-language templates so an upgraded server stops downloading
+     * the 18 MB all-language pack.
+     */
+    private static void migrateLegacyConfig(UnoPlugin plugin) {
+        if (!plugin.getConfig().isSet("resource-pack.url")) return;
+        plugin.getConfig().set("resource-pack.url", null);
+        plugin.getConfig().set("resource-pack.github-url", null);
+        plugin.getConfig().set("resource-pack.sha1", null);
+        if (!plugin.getConfig().isSet("resource-pack.language")) {
+            plugin.getConfig().set("resource-pack.language", "auto");
+        }
+        if (!plugin.getConfig().isSet("resource-pack.url-template")) {
+            plugin.getConfig().set("resource-pack.url-template", DEFAULT_URL_TEMPLATE);
+        }
+        if (!plugin.getConfig().isSet("resource-pack.github-url-template")) {
+            plugin.getConfig().set("resource-pack.github-url-template", DEFAULT_GITHUB_URL_TEMPLATE);
+        }
+        plugin.saveConfig();
+        plugin.getLogger().info("Updated the resource-pack config to the per-language layout.");
     }
 
     public void start() {
@@ -86,6 +134,7 @@ public final class ResourcePackService implements Listener {
             plugin.getLogger().info("Resource pack auto-download is disabled (resource-pack.enabled: false).");
             return;
         }
+        plugin.getLogger().info("Resource pack language: " + language + " (" + url + ")");
         runAsync(this::ensureLocal);
     }
 
@@ -109,7 +158,7 @@ public final class ResourcePackService implements Listener {
 
     /** File the plugin downloads to / reads from. */
     public File localFile() {
-        return new File(plugin.getDataFolder(), PACK_FILE_NAME);
+        return new File(plugin.getDataFolder(), PACK_FILE_PREFIX + language + PACK_FILE_SUFFIX);
     }
 
     /** True while the last download attempt / check succeeded. */
@@ -154,7 +203,12 @@ public final class ResourcePackService implements Listener {
             onPackReady();
             return;
         }
-        Path tmp = new File(dir, PACK_FILE_NAME + ".download").toPath();
+        // A whole-language pack from 1.2.0 is no longer used; remove it so it does not linger.
+        File legacy = new File(dir, LEGACY_PACK_FILE_NAME);
+        if (legacy.isFile() && !legacy.equals(out) && legacy.delete()) {
+            plugin.getLogger().info("Removed the old all-language resource pack " + legacy.getName() + ".");
+        }
+        Path tmp = new File(dir, out.getName() + ".download").toPath();
         try {
             Files.deleteIfExists(tmp);
             downloadTo(tmp);

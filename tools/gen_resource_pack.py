@@ -649,6 +649,7 @@ def build():
 
     specs = face_specs()
     entries = []
+    entries_by_lang = {}
     preview_faces = None
     for li, lang in enumerate(LANGS):
         lang_tex_dir = os.path.join(tex_root, lang)
@@ -681,6 +682,7 @@ def build():
         assert len(models) == 59
         for i, model in enumerate(models, start=1):
             entries.append({"threshold": li * 100 + i, "model": {"type": "model", "model": model}})
+        entries_by_lang[lang] = entries[-59:]
         print("language:", lang, "done")
 
     write_json(os.path.join(PACK_DIR, "assets", "minecraft", "items", "paper.json"), {
@@ -707,6 +709,36 @@ def build():
                 full = os.path.join(base_dir, fn)
                 rel = os.path.relpath(full, PACK_DIR).replace(os.sep, "/")
                 zf.write(full, rel)
+
+    # ---------------------------------------------- per-language packs
+    # Servers only need the one language they have configured, so also ship a small
+    # pack per language: the shared assets plus that language's faces/font/icons and
+    # a paper.json that only carries that language's thresholds (li * 100 + 1..59).
+    for li, lang in enumerate(LANGS):
+        lpath = os.path.join(DIST_DIR, "UNO-ResourcePack-" + lang + ".zip")
+        if os.path.exists(lpath):
+            os.remove(lpath)
+        paper = {
+            "model": {
+                "type": "range_dispatch",
+                "property": "custom_model_data",
+                "fallback": {"type": "model", "model": "minecraft:item/paper"},
+                "entries": entries_by_lang[lang],
+            }
+        }
+        with zipfile.ZipFile(lpath, "w", zipfile.ZIP_DEFLATED) as zf:
+            for base_dir, _, files in os.walk(PACK_DIR):
+                for fn in sorted(files):
+                    full = os.path.join(base_dir, fn)
+                    rel = os.path.relpath(full, PACK_DIR).replace(os.sep, "/")
+                    if rel == "assets/minecraft/items/paper.json":
+                        continue
+                    if any(("/" + other + "/") in rel or ("_" + other + ".") in rel
+                           for other in LANGS if other != lang):
+                        continue
+                    zf.write(full, rel)
+            zf.writestr("assets/minecraft/items/paper.json", json.dumps(paper, ensure_ascii=False))
+        print("lang zip:", os.path.basename(lpath), os.path.getsize(lpath), "bytes, entries:", len(entries_by_lang[lang]))
 
     # ------------------------------------------------------------- preview
     cols = 11

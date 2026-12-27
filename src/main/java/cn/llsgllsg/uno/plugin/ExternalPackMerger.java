@@ -15,17 +15,14 @@ import java.util.zip.ZipInputStream;
 /**
  * Optional helper for servers that let ItemsAdder or CraftEngine build their own resource pack.
  * <p>
- * When {@code auto-merge-resource-pack.enabled} is true the UNO resource pack (the zip that
- * {@link ResourcePackService} keeps in {@code plugins/UNO/UNO-ResourcePack.zip}) is unpacked
+ * When {@code auto-merge-resource-pack.enabled} is true the UNO language pack (the zip that
+ * {@link ResourcePackService} keeps in {@code plugins/UNO/UNO-ResourcePack-<language>.zip}) is unpacked
  * into the sibling plugin folder ("<plugins>/ItemsAdder/contents/uno/resourcepack" or
  * "<plugins>/CraftEngine/resources/uno/resourcepack") so the next ItemsAdder/CraftEngine pack
  * generation includes UNO's own assets. The folders are detected automatically; when neither is
  * installed nothing happens. The option is off by default.
  */
 public final class ExternalPackMerger {
-
-    /** File name of the resource pack inside the plugin data folder. */
-    public static final String PACK_FILE_NAME = ResourcePackService.PACK_FILE_NAME;
 
     private ExternalPackMerger() {
     }
