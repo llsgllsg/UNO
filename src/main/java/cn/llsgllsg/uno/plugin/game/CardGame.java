@@ -123,13 +123,17 @@ public class CardGame {
         int playerIndex = players.indexOf(player);
         if (playerIndex == -1) return ValidatePlayResult.fail("你不在此对局中。");
         if (card == null || !player.hand.contains(card)) return ValidatePlayResult.fail("这张牌不在你的手牌中。");
-        boolean isCut = rules.jumpInEnabled() && topCard.equals(card)
+        boolean isCut = rules.jumpInEnabled() && drawCount == 0 && topCard.equals(card)
                 && playerIndex != currentPlayerIndex && topCard.suit != Card.Suit.WILD;
         if (!isCut && playerIndex != currentPlayerIndex) return ValidatePlayResult.fail("现在还没轮到你。");
         if (drawCount > 0) {
-            // A draw penalty is pending: either stack a legal draw card, or draw.
+            // A draw penalty is pending: the player whose turn it is may only stack another
+            // draw card (when stacking is enabled) or draw the accumulated penalty. Nobody
+            // may jump in and redirect a pending penalty.
             if (!rules.stackingEnabled()) return ValidatePlayResult.fail("你必须先摸牌。");
-            if (!card.canPlayOn(topCard)) return ValidatePlayResult.fail("现在必须打出可叠加的抽牌，或者摸牌。");
+            if (card.family != Card.Family.DRAW || !card.canPlayOn(topCard)) {
+                return ValidatePlayResult.fail("现在必须打出可叠加的抽牌，或者摸牌。");
+            }
         } else if (!card.canPlayOn(topCard)) {
             return ValidatePlayResult.fail("这张牌不能回应上张牌。");
         }
@@ -196,6 +200,19 @@ public class CardGame {
         report.shard(Shard.play(player.uuid, topCard, isCut));
 
         if (player.hand.isEmpty()) {
+            // Official rule: when the last card is a Draw Two / Wild Draw Four, the next player
+            // must still draw the penalty before the round ends and this player wins.
+            if (card.family == Card.Family.DRAW) {
+                int penalty = drawCount - card.number;
+                int victimIndex = Math.floorMod(
+                        currentPlayerIndex + (isAntiClockwise ? -1 : 1), players.size());
+                CardPlayer victim = players.get(victimIndex);
+                if (penalty > 0 && victim != player && doDrawCard(victim, penalty, report)) {
+                    report.shard(Shard.draw(victim.uuid, penalty));
+                }
+                drawCount = 0;
+                topCard = topCard.withPenaltyResolved();
+            }
             report.sound("game.win", 0);
             report.effect(Effect.glow(player.uuid, 120));
             report.effect(Effect.reward(player.uuid));

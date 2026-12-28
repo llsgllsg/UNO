@@ -96,7 +96,11 @@ jobs:
           ver="${{ steps.ver.outputs.version }}"
           mkdir -p release-assets
           cp "target/UNO-${ver}.jar" "release-assets/UNO-${ver}.jar"
-          cp dist/UNO-ResourcePack.zip "release-assets/UNO-ResourcePack-${ver}.zip"
+          # Per-language packs: the plugin downloads exactly one of these on demand.
+          for lang in zh_cn en_us fr_fr de_de ja_jp es_es; do
+            cp "dist/UNO-ResourcePack-${lang}.zip" "release-assets/UNO-ResourcePack-${lang}.zip"
+          done
+          cp dist/UNO-ResourcePack.zip "release-assets/UNO-ResourcePack-all.zip"
           cp dist/pack-preview.png "release-assets/pack-preview.png"
           ls -l release-assets
           sha256sum release-assets/*
@@ -111,7 +115,7 @@ jobs:
 
           ### 安装
           1. 下载 \`UNO-${ver}.jar\`，放进服务器 \`plugins/\` 目录并重启服务器。
-          2. 把 \`UNO-ResourcePack-${ver}.zip\` 发给玩家，放进客户端的 \`resourcepacks/\` 目录并在「资源包」里启用（客户端不需要装 Mod）。
+          2. 首次启动会按 \`config.yml\` 的 \`language\` 只下载一个语言包到 \`plugins/UNO/UNO-ResourcePack-<language>.zip\`；玩家需要资源包，也可以把对应的 \`UNO-ResourcePack-<language>.zip\` 发给玩家，放进客户端的 \`resourcepacks/\` 目录并在「资源包」里启用（客户端不需要装 Mod）。
           3. 进游戏执行 \`/uno create\` 放一张牌桌，或执行 \`/uno wild\` 随处开一桌野外 UNO。
 
           ### 环境要求
@@ -120,15 +124,18 @@ jobs:
           - Java 21+
           - 可选：bStats 插件 ID 36184（可在 \`plugins/bStats/config.yml\` 关闭）
 
-          ### 1.2.0 亮点
-          - 启动时自动把资源包导出到 \`plugins/UNO/UNO-ResourcePack.zip\`
-          - 卡面文字 / 动作图标 / 手牌字体支持 zh_cn、en_us、fr_fr、de_de、ja_jp、es_es 六种语言（\`config.yml\` 的 \`language\`），中文词条独立成 \`lang/zh_cn.txt\`
-          - 向下兼容 Paper 1.21.4+，并支持 Folia 区域调度
-          - 新版本检查：发现更新后每 30 分钟提醒一次有 \`uno.admin\` 权限的在线玩家（\`update-check\` 可配置）
+          ### 1.2.1 更新
+          - 规则修复：最后一张 +2 / +4 打出后，下家仍需先抽完罚牌；罚抽待结算时只能用可叠加的抽牌回应或摸牌，不能用同色 +2 抢出。
+          - 配置文件自动升级：\`config.yml\` 新增 \`config-version\`（当前为 2）；启动时自动把旧配置升级成新布局并保留原有设置，旧文件备份为 \`config-backup-v<旧版本>.yml\`。
+          - 资源包按需下载：只下载当前语言的 \`UNO-ResourcePack-<language>.zip\`（约 3 MB），不会下载全部语言；下载失败时给出 GitHub 下载地址并每 30 分钟重试。
+          - GitHub 备用下载链接改用 \`releases/latest\`，跨版本长期有效。
+          - 纸牌文字 / 动作图标 / 手牌字体支持 zh_cn、en_us、fr_fr、de_de、ja_jp、es_es 六种语言（\`config.yml\` 的 \`language\`）。
+          - 向下兼容 Paper 1.21.4+，并支持 Folia 区域调度；新版本检查默认开启。
 
           ### 附件
           - \`UNO-${ver}.jar\` — 插件本体
-          - \`UNO-ResourcePack-${ver}.zip\` — 原创建模资源包（卡面、牌背、物品图标、多行手牌位图字体）
+          - \`UNO-ResourcePack-<language>.zip\` — 六个单语言资源包（zh_cn、en_us、fr_fr、de_de、ja_jp、es_es），插件按需下载其中一个
+          - \`UNO-ResourcePack-all.zip\` — 包含全部语言的完整资源包（手动安装用）
           - \`pack-preview.png\` — 牌面预览
 
           完整说明见仓库 README。许可证：代码与原创素材 MIT；上游 minopp 的私有素材未包含在本项目中。

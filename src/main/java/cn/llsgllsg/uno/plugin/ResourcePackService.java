@@ -61,8 +61,8 @@ public final class ResourcePackService implements Listener {
     private static final String DEFAULT_URL_TEMPLATE =
             "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-{language}.zip";
     private static final String DEFAULT_GITHUB_URL_TEMPLATE =
-            "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-{language}.zip";
-    /** SHA-1 of the language packs distributed with 1.2.0; override with {@code resource-pack.sha1.<language>}. */
+            "https://github.com/llsgllsg/UNO/releases/latest/download/UNO-ResourcePack-{language}.zip";
+    /** SHA-1 of the language packs distributed since 1.2.0; override with {@code resource-pack.sha1.<language>}. */
     private static final Map<String, String> DEFAULT_SHA1 = Map.of(
             "zh_cn", "051a1d673885dfa6a784013619c06d29624c6d6e",
             "en_us", "c7aa1b0ebc1f37787e6c7d5bc2ded41c51d05604",

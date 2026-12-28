@@ -45,6 +45,7 @@ public final class GameSelfTest {
         testZeroRotate();
         testUnoShoutAndDoubt();
         testCutIn();
+        testPenaltyEdgeCases();
         testForcePlayAndDrawUntilMatch();
         testWildDrawFourRestriction();
         testDeckExhaustionPanic();
@@ -514,6 +515,69 @@ public final class GameSelfTest {
         check(hasShard(r, Shard.Kind.REJECTION), "cut-in rejected when rule off");
     }
 
+    private static void testPenaltyEdgeCases() {
+        TableRuleConfig rules = TableRuleConfig.DEFAULT;
+
+        // Last card +4: the next player must still draw the four penalty cards.
+        CardGame g = setup(rules, number(5, Suit.RED), 0,
+                List.of(wild4()),
+                List.of(number(2, Suit.BLUE), number(4, Suit.BLUE)));
+        CardPlayer a0 = g.players.get(0), a1 = g.players.get(1);
+        ActionReport r = g.playCard(a0, a0.hand.get(0), Suit.GREEN, false, rules, null);
+        noRejection(r, "last-card +4");
+        check(hasShard(r, Shard.Kind.GAME_WON), "last-card +4 wins");
+        check(r.shouldDestroyGame, "game ends after the last-card +4");
+        eq(a1.hand.size(), 6, "next player draws 4 when the last card is +4");
+        eq(g.drawCount, 0, "penalty consumed after the last-card +4");
+        eq(g.topCard.getEquivFamily(), Family.NUMBER, "top card resolved after the last-card +4");
+
+        // Last card +2 behaves the same way.
+        CardGame g2 = setup(rules, number(5, Suit.RED), 0,
+                List.of(draw2(Suit.RED)),
+                List.of(number(2, Suit.BLUE)));
+        CardPlayer b0 = g2.players.get(0), b1 = g2.players.get(1);
+        r = g2.playCard(b0, b0.hand.get(0), null, false, rules, null);
+        noRejection(r, "last-card +2");
+        check(r.shouldDestroyGame, "last-card +2 wins");
+        eq(b1.hand.size(), 3, "next player draws 2 when the last card is +2");
+        eq(g2.drawCount, 0, "penalty consumed after the last-card +2");
+        eq(g2.topCard.getEquivFamily(), Family.NUMBER, "top card resolved after the last-card +2");
+
+        // A pending penalty cannot be escaped by jumping in with an identical +2.
+        CardGame g3 = setup(rules, number(5, Suit.RED), 0,
+                List.of(draw2(Suit.RED), number(3, Suit.GREEN)),
+                List.of(number(2, Suit.BLUE)),
+                List.of(draw2(Suit.RED), number(8, Suit.GREEN), number(6, Suit.YELLOW)));
+        CardPlayer c0 = g3.players.get(0), c1 = g3.players.get(1), c2 = g3.players.get(2);
+        noRejection(g3.playCard(c0, c0.hand.get(0), null, false, rules, null), "red +2");
+        eq(g3.drawCount, 2, "pending +2");
+        eq(g3.currentPlayerIndex, 1, "turn moves to the victim");
+        ActionReport cut = g3.playCard(c2, c2.hand.get(0), null, false, rules, null);
+        check(hasShard(cut, Shard.Kind.REJECTION), "identical +2 cannot jump in during a pending penalty");
+        eq(g3.currentPlayerIndex, 1, "turn unchanged after the blocked jump-in");
+        eq(g3.drawCount, 2, "penalty unchanged after the blocked jump-in");
+        eq(c2.hand.size(), 3, "cutter hand untouched");
+        ActionReport dodge = g3.playCard(c1, c1.hand.get(0), null, false, rules, null);
+        check(hasShard(dodge, Shard.Kind.REJECTION), "victim must draw or stack, not play a plain card");
+        // Drawing the penalty ends the turn and moves on.
+        ActionReport pay = g3.playNoCard(c1, rules);
+        noRejection(pay, "victim draws the penalty");
+        eq(c1.hand.size(), 3, "victim drew two cards");
+        eq(g3.currentPlayerIndex, 2, "turn moves on after paying");
+
+        // No stacking rule: the victim may only draw.
+        TableRuleConfig noStack = rules.withToggle(0);
+        CardGame g4 = setup(noStack, number(5, Suit.RED), 0,
+                List.of(wild4(), number(3, Suit.GREEN)),
+                List.of(wild4(), number(1, Suit.GREEN)));
+        CardPlayer d0 = g4.players.get(0), d1 = g4.players.get(1);
+        noRejection(g4.playCard(d0, d0.hand.get(0), Suit.BLUE, false, noStack, null), "+4 with stacking off");
+        eq(g4.drawCount, 4, "pending +4");
+        ActionReport blocked = g4.playCard(d1, d1.hand.get(0), Suit.RED, false, noStack, null);
+        check(hasShard(blocked, Shard.Kind.REJECTION), "cannot stack when stacking rule is off");
+        eq(g4.drawCount, 4, "penalty stays pending");
+    }
+
     private static void testForcePlayAndDrawUntilMatch() {
         TableRuleConfig rules = TableRuleConfig.DEFAULT.withToggle(5);
         check(rules.forcePlay(), "toggle 5 enables forcePlay");
@@ -587,7 +651,9 @@ public final class GameSelfTest {
         Shard won = null;
         for (Shard s : r.shards) if (s.kind == Shard.Kind.GAME_WON) won = s;
         check(won != null && won.a.equals(p0.uuid), "winner uuid");
-        check(won.sizes != null && won.sizes.get(g.players.get(1).uuid) == 1, "other hand size recorded");
+        // The last-card +4 penalty is drawn before the round settles, so the final hand size is 5.
+        check(won.sizes != null && won.sizes.get(g.players.get(1).uuid) == 5,
+                "other hand size recorded after the +4 penalty");
         int fireworks = 0;
         for (Effect e : r.effects) if (e.kind == Effect.Kind.FIREWORK) fireworks++;
         eq(fireworks, 5, "five fireworks on win");

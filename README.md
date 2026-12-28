@@ -3,6 +3,12 @@
 把 Fabric 模组 [zbx1425/minopp](https://github.com/zbx1425/minopp)（Minecraft 里的 UNO 牌桌，原项目名 minopp）移植为**纯服务端 Paper 插件**
 仅需要客户端安装材质包即可
 
+## 1.2.1 新内容
+
+- **配置文件自动升级**：`config.yml` 顶部新增 `config-version`（当前为 `2`）。插件启动时如果发现配置版本比当前旧，会先把旧文件备份为 `config-backup-v<旧版本>.yml`，再用新版模板重写 `config.yml` 并把原来的设置全部带过去（旧版的整包 `resource-pack.url` / `github-url` 会自动换算成按语言模板；`resource-pack.sha1.<language>` 这类自定义项也会保留）；新版本号的配置不会被旧插件改动。
+- **+4 / +2 罚抽规则修复**：打出最后一张 `+2` 或 `+4` 时，下家仍会先抽完罚牌再结算胜负；罚抽待结算时不允许用同色 `+2` 抢出，只能按规则叠加抽牌或摸牌。
+- **GitHub 备用下载链接改为 `releases/latest`**：不再写死 `v1.2.0`，以后升级版本也能直接回退到最新 Release 的语言包。
+
 ## 1.2.0 新内容
 
 - **资源包自动下载（按需单个语言）与回退**：插件 jar 不再内嵌资源包（约 268KB）。启动时按 `resource-pack.language`（默认 `auto`，跟随 `language`）**只下载这一个语言**的包 `UNO-ResourcePack-<language>.zip`（每个约 3MB）到 `plugins/UNO/` 并校验 SHA-1（已有且校验通过则复用），不会下载全部语言；下载失败（例如 OSS 流量用尽）时控制台警告、在线 `uno.admin` 玩家收到带 GitHub 链接的提示，并每 `resource-pack.retry-minutes`（默认 30）分钟重试。玩家客户端报告下载失败（`FAILED_DOWNLOAD` / `INVALID_URL`）时也会收到可点击的 GitHub 下载链接。`resource-pack.send-to-players`（默认 `false`；线上已有 DynamicResourcePack 派发合并包时保持 `false`）决定是否同时由插件主动推包给进服玩家。
@@ -19,6 +25,7 @@
 3. 权限：`uno.admin`（默认 OP）用于 `stop` / `reset` / `remove` / `removebot` / `lock` / 规则设置等管理命令；房主也可以拆自己的牌桌。**规则只有管理员可以查看和修改**，普通玩家的牌桌菜单里不会显示规则详情。
 4. 数据目录：`plugins/UNO/`（`tables.yml` 牌桌、`backups.yml` 背包备份、`UNO-ResourcePack-<language>.zip` 启动时按语言从 OSS 自动下载的资源包）。
 5. 资源包配置（`config.yml`）：`resource-pack.enabled`（默认 `true`）、`resource-pack.language`（`auto` 跟随 `language`，或 `zh_cn` / `en_us` / `fr_fr` / `de_de` / `ja_jp` / `es_es`）、`resource-pack.url-template` 与 `resource-pack.github-url-template`（`{language}` 占位符）、`resource-pack.retry-minutes`（默认 `30`）、`resource-pack.send-to-players` / `force` / `prompt`；各语言包 SHA-1 默认内置于插件，可用 `resource-pack.sha1.<language>` 覆盖。旧版 `resource-pack.url` / `github-url` / `sha1` 整包配置会在启动时自动迁移。
+6. 配置文件版本：`config.yml` 里的 `config-version` 由插件维护；旧版本配置会在启动时自动升级并备份为 `config-backup-v<旧版本>.yml`（当前 `config-version: 2`）。
 
 ## 快速开始
 
@@ -121,6 +128,8 @@
 
 - **叠加罚抽**：`+2` 只能压 `+2`，`+4` 只能压 `+4`（或压 `+2`），不能再用任意同色/同数字牌「借色」压；罚抽数累加（如 +2 接 +4 = 6 张）。
 - **罚抽结算**：被 +2/+4 命中后若选择不叠加，则一次抽完所有罚抽数并**直接结束回合**，下一家正常出牌。顶牌颜色保持出牌者指定的颜色。
+- **最后一张抽牌**：打出最后一张 +2 / +4 时先让下家抽完罚牌（可叠加的全部数量）再结算胜利。
+- **罚抽待结算期间**：只有当前被罚的玩家可以叠加抽牌（需开启叠加规则）或摸牌，其他玩家不能在这时用同色 +2 抢出。
 - **转色 +4 限制**：关闭「自由出」时，只要手里还有**与当前顶牌颜色相同**的牌就不能出 +4（不再用「有没有任意可出的牌」的旧判定）。
 - **摸到能出为止**：开启时，罚抽之外的普通摸牌会一直摸到能出为止；HUD 的「✓可出」提示与实际规则完全一致（叠加状态、强制出牌、+4 限制都会计入）。
 - **规则开关**：修复了之前「开了和没开没区别」的问题——读档不再把 `drawUntilMatch` 强制打开；所有规则都通过同一份配置实时生效。

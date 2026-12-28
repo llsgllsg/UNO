@@ -1,4 +1,10 @@
 # UNO 插件配置 / UNO plugin configuration
+#
+# 配置文件版本 / Config file version.
+# 插件启动时会自动把旧版本配置升级成新布局，并把旧文件备份为 config-backup-v<旧版本>.yml。
+# On startup an older config is upgraded automatically to the current layout; the old file is
+# backed up as config-backup-v<old>.yml. Do not lower this number by hand.
+config-version: 2
 
 # 界面与提示语言 / UI language:
 #   zh_cn (简体中文), en_us (English), fr_fr (Français), de_de (Deutsch), ja_jp (日本語), es_es (Español)
@@ -34,7 +40,7 @@ resource-pack:
   language: auto
   url-template: "https://kyzdmcserver.cn-nb1.rains3.com/UNO-ResourcePack-{language}.zip"
   # 下载失败时提示管理员/玩家去这里手动下载（也用于同版本号下 OSS 文件被替换后的恢复）。
-  github-url-template: "https://github.com/llsgllsg/UNO/releases/download/v1.2.0/UNO-ResourcePack-{language}.zip"
+  github-url-template: "https://github.com/llsgllsg/UNO/releases/latest/download/UNO-ResourcePack-{language}.zip"
   retry-minutes: 30
   # 是否主动把上面 url 的资源包推给进服玩家（只含 UNO 资源）。如果服务器另有
   # DynamicResourcePack 等插件在推送合并包，请保持 false，避免两个包互相覆盖。

@@ -38,7 +38,9 @@ public final class UnoPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
-        saveDefaultConfig();
+        // Creates config.yml on first start and upgrades older config layouts in place
+        // (backing up the old file first, see ConfigMigrator).
+        ConfigMigrator.migrate(this);
         Lang.load(getConfig().getString("language", "zh_cn"));
         try {
             metrics = new Metrics(this, BSTATS_PLUGIN_ID);

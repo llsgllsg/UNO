@@ -225,14 +225,15 @@ public class Menus {
 
     public static boolean canPlayNow(CardGame game, CardPlayer cp, Card card, TableRuleConfig rules, boolean myTurn) {
         if (game.topCard == null || card == null) return false;
-        boolean cut = !myTurn && rules.jumpInEnabled() && game.topCard.equals(card)
+        boolean cut = !myTurn && rules.jumpInEnabled() && game.drawCount == 0 && game.topCard.equals(card)
                 && game.topCard.suit != Card.Suit.WILD;
         if (!myTurn && !cut) return false;
-        if (!card.canPlayOn(game.topCard)) return false;
         if (game.drawCount > 0) {
-            // A draw penalty is pending; only stacking is legal (and only when enabled).
-            return rules.stackingEnabled();
+            // A draw penalty is pending; only stacking another draw card is legal (and only
+            // when stacking is enabled). The victim may always choose to draw instead.
+            return rules.stackingEnabled() && card.family == Card.Family.DRAW && card.canPlayOn(game.topCard);
         }
+        if (!card.canPlayOn(game.topCard)) return false;
         if (game.currentPlayerPhase == CardGame.PlayerPhase.DISCARD_DRAWN && game.forcePlayCard != null
                 && !card.equals(game.forcePlayCard)) return false;
         if (card.isWildDrawFour() && !game.wildDrawFourLegal(cp, card, rules)) return false;
